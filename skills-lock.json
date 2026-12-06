@@ -1,0 +1,173 @@
+{
+  "version": 2,
+  "skills": {
+    "baseline-ui": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/baseline-ui/SKILL.md",
+      "computedHash": "a7336b9eab7479fb012abc59030fcd9736a31fc6c7cffc0dd9f90b36e34861aa"
+    },
+    "bencium-innovative-ux-designer": {
+      "source": "bencium/bencium-marketplace",
+      "commit": "00261c116a1daa02c7ade19d9ad2a6820a75913a",
+      "sourceType": "github",
+      "skillPath": "bencium-innovative-ux-designer/skills/bencium-innovative-ux-designer/SKILL.md",
+      "computedHash": "4aecbbaf70f6f5f12e9141c640aa49d2dd1e92d477967093e6eaff471e214118"
+    },
+    "better-ui": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-ui/SKILL.md",
+      "computedHash": "e9e9bedb426428a6f9d86927b77f14b6acc3d348a7ec9552c071bc2bfb39ca65"
+    },
+    "component-canvas": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/component-canvas/SKILL.md",
+      "computedHash": "9421fe57a5026408838ef15c9dd16d73ccd6fdfed90de345faa26d17499f5771"
+    },
+    "create-canvas": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/create-canvas/SKILL.md",
+      "computedHash": "b0d276b1711150ec106060d2f5d88c053246e24057a0d575193079976eb97348"
+    },
+    "create-design-md": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/create-design-md/SKILL.md",
+      "computedHash": "2fd65eb377fb0081ae1eb9217856f1dbe5de0f0b5607c6df8f3349708a664ecb"
+    },
+    "design-lab": {
+      "source": "0xdesign/design-plugin",
+      "commit": "913a7ab2ac7e0f48eab77c93f2f5376150864b02",
+      "sourceType": "github",
+      "skillPath": "design-and-refine/skills/design-lab/SKILL.md",
+      "computedHash": "e7361154d290d1ed92620c38d8572608e8539a6c547d958d47b697739408833d"
+    },
+    "design-taste-frontend": {
+      "source": "Leonxlnx/taste-skill",
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc"
+    },
+    "device-frames": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/device-frames/SKILL.md",
+      "computedHash": "fb373ad850c221c406bd44eb1126a2cacabc8a48741f18264e7f9f8d73be1499"
+    },
+    "filming-software": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/filming-software/SKILL.md",
+      "computedHash": "07d66b9211a3b554101fd9279a5a37d0bac5b2b4494fd460847d3d8d3249f212"
+    },
+    "fixing-accessibility": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/fixing-accessibility/SKILL.md",
+      "computedHash": "50fe52aae0661c5aef2d1ed868bbfcda877ce96a6ec16ffa1c8a77dc83ea9695"
+    },
+    "fixing-metadata": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/fixing-metadata/SKILL.md",
+      "computedHash": "b71eee5b670eb1b55ff5f62d65a3e6eed642faf1ade02fb79c2d6c03b36938e2"
+    },
+    "fixing-motion-performance": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/fixing-motion-performance/SKILL.md",
+      "computedHash": "f9d9c68f117fdf33701fc8b103bfefda48903aa68bef70e157ae8f455c954daa"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
+    "frontend-ui-engineering": {
+      "source": "addyosmani/agent-skills",
+      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "computedHash": "ed0577a6473f4c90b809115925b34402658d320a4da3e47a7614fbe6733a1a82"
+    },
+    "improve": {
+      "source": "shadcn/improve",
+      "commit": "cac56e1ebd3c279aa9153616cfeac7b174ab90f9",
+      "sourceType": "github",
+      "skillPath": "skills/improve/SKILL.md",
+      "computedHash": "9e8fe9ea4f9a0e4155801d1624e38ca23798467bb88b447efaa5120f7b1fe802"
+    },
+    "improve-animations": {
+      "source": "emilkowalski/skills",
+      "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "sourceType": "github",
+      "skillPath": "skills/improve-animations/SKILL.md",
+      "computedHash": "5c33add82a79754bec0d7ee3376525e24e77b34575d5ae29d0c204f730356eab"
+    },
+    "improve-react": {
+      "source": "millionco/react-doctor",
+      "commit": "b6ba66ef427bf81995555e380eeba679f8b5d305",
+      "sourceType": "github",
+      "skillPath": "skills/improve-react/SKILL.md",
+      "computedHash": "7a5c6bed331b17132d021e199a0871abafc57ecc32ef005178279b1440279ab5"
+    },
+    "improve-ui": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/improve-ui/SKILL.md",
+      "computedHash": "7f913010ca7e6b5c224d928d4f2500438d7daacebb25f00e2f4df3bed513d51d"
+    },
+    "interaction-design": {
+      "source": "wshobson/agents",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "sourceType": "github",
+      "skillPath": "plugins/ui-design/skills/interaction-design/SKILL.md",
+      "computedHash": "584caf0ce8817a4b93ec9d253d3d36e67d2ea3d137764653652caba89002c47d"
+    },
+    "interface-design": {
+      "source": "Dammyjay93/interface-design",
+      "commit": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/interface-design/SKILL.md",
+      "computedHash": "1491bb966a2c289550e0d6eb25c19b0570ead479240f6b2ba5766d94599ea744"
+    },
+    "photographing-software": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/photographing-software/SKILL.md",
+      "computedHash": "85b404202451bd350583b5eeac72106c3f9ec221a9f4bd110c9335e25b828a2d"
+    },
+    "ui-skills-root": {
+      "source": "ibelick/ui-skills",
+      "commit": "49289efa4ce27c3c174f9c90731c6ce4013830eb",
+      "sourceType": "github",
+      "skillPath": "skills/ui-skills-root/SKILL.md",
+      "computedHash": "1eb4241459d13315bb10930554de1ad20bf74568bd5d0f10f4cc0edee1b72439"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "e960cc1c18fed7c3a88e4c2129157e35939e5e039b44b1e8d6b333fafa7653bb"
+    }
+  }
+}

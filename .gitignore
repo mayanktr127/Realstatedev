@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+dist/
+.env*.local
+.impeccable/mocks/
+.impeccable/shots/
+.taste-skill/
+.agents/
+next-env.d.ts
+tsconfig.tsbuildinfo
+npm-debug.log*
+

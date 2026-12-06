@@ -1,0 +1,41 @@
+{
+  "name": "maren-lagoon-residences",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "build:glb": "node scripts/generate-villa-glb.mjs",
+    "build:frames": "node scripts/build-video-assets.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.29",
+    "lucide-react": "^0.511.0",
+    "n8ao": "^2.1.1",
+    "next": "^16.4.6",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.175.0",
+    "draco3dgltf": "^1.5.9",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.8.3"
+  }
+}
