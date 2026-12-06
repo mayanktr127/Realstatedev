@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { SITE_INFO } from "@/data/properties";
 import {
   buildExplorerHref,
@@ -66,35 +66,50 @@ export function Navbar() {
     handleHomeSectionClick(e, pathname, sectionId, () => setMenuOpen(false));
   };
 
-  const useLightHeader = isExplorerRoute || scrolled;
+  const isLightScrolled = scrolled;
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-150 ${
-        useLightHeader
-          ? "border-[#16171A]/15 bg-[#F4F0E8]/95 text-[#16171A] backdrop-blur-md"
-          : "border-white/15 bg-[#16171A]/55 text-[#F4F0E8] backdrop-blur-md"
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,color,backdrop-filter] duration-300 ${
+        isLightScrolled
+          ? "border-b border-[#16171A]/10 bg-[#F4F0E8]/88 text-[#16171A] backdrop-blur-xl"
+          : "border-b border-transparent bg-gradient-to-b from-[#16171A]/68 via-[#16171A]/28 to-transparent text-[#F4F0E8]"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 md:px-10">
-        <div className="flex items-baseline gap-4">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-6 md:px-10">
+        {/* Left: Architectural Wordmark + Location */}
+        <div className="flex items-center gap-3.5">
           <Link
             href="/"
             onClick={(e) => handleHashClick(e, "#arrival")}
-            className="font-display text-xl tracking-[-0.02em]"
+            className="font-display text-xl tracking-[-0.02em] transition-opacity duration-200 hover:opacity-80"
           >
             {SITE_INFO.brand}
           </Link>
           <span
+            aria-hidden="true"
+            className={`hidden h-3.5 w-px sm:inline-block ${
+              isLightScrolled ? "bg-[#16171A]/20" : "bg-[#F4F0E8]/28"
+            }`}
+          />
+          <span
             className={`hidden text-xs sm:inline ${
-              useLightHeader ? "text-[#4B4A46]" : "text-[#EAE4D8]/85"
+              isLightScrolled ? "text-[#4B4A46]" : "text-[#EAE4D8]/90"
             }`}
           >
             {SITE_INFO.location}
           </span>
         </div>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
+        {/* Center: Floating Glass Navigation Pill */}
+        <nav
+          aria-label="Primary navigation"
+          className={`hidden items-center gap-1 rounded-full border p-1 backdrop-blur-md transition-colors duration-300 md:flex ${
+            isLightScrolled
+              ? "border-[#16171A]/10 bg-[#16171A]/[0.04]"
+              : "border-white/15 bg-[#16171A]/48"
+          }`}
+        >
           {NAV_LINKS.map((link) => {
             if (link.isExplorer) {
               return (
@@ -102,10 +117,14 @@ export function Navbar() {
                   key="explorer"
                   href={explorerHref}
                   aria-current={isExplorerRoute ? "page" : undefined}
-                  className={`text-sm font-medium transition-opacity duration-200 hover:opacity-75 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 lg:text-sm ${
                     isExplorerRoute
-                      ? "underline decoration-[#B86B1B] decoration-2 underline-offset-8"
-                      : ""
+                      ? isLightScrolled
+                        ? "bg-[#16171A] text-[#F4F0E8]"
+                        : "bg-[#E09338] text-[#16171A]"
+                      : isLightScrolled
+                        ? "text-[#16171A]/85 hover:bg-[#16171A]/8 hover:text-[#16171A]"
+                        : "text-[#EAE4D8]/90 hover:bg-white/12 hover:text-white"
                   }`}
                 >
                   {link.label}
@@ -119,44 +138,61 @@ export function Navbar() {
                 key={sectionId}
                 href={`/${sectionId}`}
                 onClick={(e) => handleHashClick(e, sectionId)}
-                className="text-sm font-medium transition-opacity duration-200 hover:opacity-70"
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 lg:text-sm ${
+                  isLightScrolled
+                    ? "text-[#16171A]/85 hover:bg-[#16171A]/8 hover:text-[#16171A]"
+                    : "text-[#EAE4D8]/90 hover:bg-white/12 hover:text-white"
+                }`}
               >
                 {link.label}
               </Link>
             );
           })}
+        </nav>
+
+        {/* Right: Primary Viewing CTA & Mobile Toggle */}
+        <div className="flex items-center gap-2">
           <Link
             href="/#booking"
             onClick={(e) => handleHashClick(e, "#booking")}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition-transform duration-150 active:scale-[0.98] ${
-              useLightHeader
+            className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-[0.98] md:inline-flex lg:text-sm ${
+              isLightScrolled
                 ? "bg-[#16171A] text-[#F4F0E8] hover:bg-[#B86B1B]"
-                : "bg-[#E09338] text-[#16171A] hover:bg-[#F2AA52]"
+                : "bg-[#F4F0E8] text-[#16171A] hover:bg-[#E09338]"
             }`}
           >
-            Book Viewing
+            <span>Book Viewing</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-        </nav>
 
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-current/25 md:hidden"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-        </button>
+          <button
+            type="button"
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200 md:hidden ${
+              isLightScrolled
+                ? "border-[#16171A]/20 bg-[#F4F0E8]/80 text-[#16171A]"
+                : "border-white/25 bg-[#16171A]/48 text-[#F4F0E8]"
+            }`}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-[#16171A]/15 bg-[#F4F0E8] px-6 py-5 text-[#16171A] md:hidden"
+          className="mx-4 mt-1 rounded-2xl border border-[#16171A]/14 bg-[#F4F0E8]/96 p-5 text-[#16171A] shadow-xl backdrop-blur-xl md:hidden"
         >
-          <ul className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-3">
             {NAV_LINKS.map((link) => {
               if (link.isExplorer) {
                 return (
@@ -165,8 +201,10 @@ export function Navbar() {
                       href={explorerHref}
                       aria-current={isExplorerRoute ? "page" : undefined}
                       onClick={() => setMenuOpen(false)}
-                      className={`block text-base font-medium ${
-                        isExplorerRoute ? "text-[#B86B1B]" : ""
+                      className={`block rounded-lg px-3 py-2 text-base font-medium transition-colors ${
+                        isExplorerRoute
+                          ? "bg-[#16171A] text-[#F4F0E8]"
+                          : "hover:bg-[#16171A]/8"
                       }`}
                     >
                       {link.label}
@@ -181,20 +219,21 @@ export function Navbar() {
                   <Link
                     href={`/${sectionId}`}
                     onClick={(e) => handleHashClick(e, sectionId)}
-                    className="block text-base font-medium"
+                    className="block rounded-lg px-3 py-2 text-base font-medium transition-colors hover:bg-[#16171A]/8"
                   >
                     {link.label}
                   </Link>
                 </li>
               );
             })}
-            <li>
+            <li className="pt-2">
               <Link
                 href="/#booking"
                 onClick={(e) => handleHashClick(e, "#booking")}
-                className="inline-flex rounded-full bg-[#16171A] px-5 py-2.5 text-sm font-medium text-[#F4F0E8]"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#16171A] px-5 py-2.5 text-sm font-medium text-[#F4F0E8]"
               >
-                Book Viewing
+                <span>Book Viewing</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </li>
           </ul>
