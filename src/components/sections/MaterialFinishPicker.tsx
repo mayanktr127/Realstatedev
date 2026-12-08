@@ -43,12 +43,12 @@ export function MaterialFinishPicker({
                 onClick={() => onChangeWallFinish(finish.id)}
                 className={`flex flex-col items-start rounded-xl border p-4 text-left transition-colors ${
                   selected
-                    ? "border-[var(--ink-primary)] bg-[var(--bg-limewash)]"
-                    : "border-[var(--hairline-dark)] bg-transparent hover:bg-[var(--bg-limewash)]/60"
+                    ? "border-[var(--ink-primary)] bg-[var(--surface-elevated)] dark:border-[var(--sun-amber-bright)]"
+                    : "border-[var(--hairline-dark)] bg-transparent hover:bg-[var(--surface-elevated)]/60"
                 }`}
               >
                 <span
-                  className="h-8 w-8 rounded-full border border-black/15"
+                  className="h-8 w-8 rounded-full border border-[var(--hairline-strong)]"
                   style={{ backgroundColor: finish.swatchHex }}
                   aria-hidden="true"
                 />
@@ -86,12 +86,12 @@ export function MaterialFinishPicker({
                 onClick={() => onChangeTimberFinish(finish.id)}
                 className={`flex items-start gap-3.5 rounded-xl border p-4 text-left transition-colors ${
                   selected
-                    ? "border-[var(--ink-primary)] bg-[var(--bg-limewash)]"
-                    : "border-[var(--hairline-dark)] bg-transparent hover:bg-[var(--bg-limewash)]/60"
+                    ? "border-[var(--ink-primary)] bg-[var(--surface-elevated)] dark:border-[var(--sun-amber-bright)]"
+                    : "border-[var(--hairline-dark)] bg-transparent hover:bg-[var(--surface-elevated)]/60"
                 }`}
               >
                 <span
-                  className="mt-0.5 h-8 w-8 shrink-0 rounded-full border border-black/15"
+                  className="mt-0.5 h-8 w-8 shrink-0 rounded-full border border-[var(--hairline-strong)]"
                   style={{ backgroundColor: finish.swatchHex }}
                   aria-hidden="true"
                 />

@@ -53,7 +53,7 @@ export function MaterialsBand({
           </div>
           <Link
             href={explorerHref}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--ink-primary)]/25 px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] hover:bg-[var(--bg-limewash)]"
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--ink-primary)]/25 px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] hover:bg-[var(--surface-elevated)]"
           >
             <span>Inspect Changes in 3D</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -105,7 +105,7 @@ export function MaterialsBand({
                       timberFinishId,
                       hotspotId: spot.id,
                     })}
-                    className="group flex flex-col justify-between gap-1 py-3.5 transition-colors hover:bg-[var(--bg-limewash)]/55 sm:flex-row sm:items-center sm:px-2"
+                    className="group flex flex-col justify-between gap-1 py-3.5 transition-colors hover:bg-[var(--surface-elevated)]/65 sm:flex-row sm:items-center sm:px-2"
                   >
                     <div>
                       <span className="text-sm font-medium group-hover:underline">

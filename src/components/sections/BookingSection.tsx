@@ -68,7 +68,7 @@ export function BookingSection({
   return (
     <section
       id="booking"
-      className="border-t border-[var(--hairline-dark)] bg-[var(--bg-limewash)] py-20 md:py-28"
+      className="border-t border-[var(--hairline-dark)] bg-[var(--surface-primary)] py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <div className="grid gap-12 lg:grid-cols-12">
@@ -79,12 +79,12 @@ export function BookingSection({
             <p className="mt-4 max-w-[55ch] text-base leading-relaxed text-[var(--ink-secondary)]">
               Private lagoon tours run Friday through Sunday so visitors experience the sun descending across the water terrace and interior travertine walls firsthand.
             </p>
-            <p className="mt-6 rounded-xl border border-[var(--hairline-dark)] bg-[var(--bg-plaster)] p-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-6 rounded-xl border border-[var(--hairline-dark)] bg-[var(--surface-secondary)] p-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
               Demonstration Note: Sales WhatsApp number, availability statuses, and guide prices shown on this showcase are illustrative placeholders ready to be linked to live project inventory.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--hairline-dark)] bg-[var(--bg-plaster)] p-6 sm:p-8 lg:col-span-7">
+          <div className="rounded-xl border border-[var(--hairline-dark)] bg-[var(--surface-secondary)] p-6 sm:p-8 lg:col-span-7">
             <div className="space-y-7">
               {/* Step 1: Select Residence */}
               <div>
@@ -102,8 +102,8 @@ export function BookingSection({
                         onClick={() => onSelectUnit(unit.id)}
                         className={`rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
                           active
-                            ? "border-[var(--ink-primary)] bg-[var(--bg-charcoal)] text-[var(--ink-light)]"
-                            : "border-[var(--hairline-dark)] bg-[var(--bg-limewash)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
+                            ? "border-[#16171A] bg-[#16171A] text-[#F4F0E8] dark:border-[#E09338] dark:bg-[#241E15] dark:text-[#F3EFE7]"
+                            : "border-[var(--hairline-dark)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
                         }`}
                       >
                         <span className="block text-sm font-semibold">
@@ -140,8 +140,8 @@ export function BookingSection({
                         onClick={() => setSelectedDay(day)}
                         className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                           active
-                            ? "border-[var(--ink-primary)] bg-[var(--bg-charcoal)] text-[var(--ink-light)]"
-                            : "border-[var(--hairline-dark)] bg-[var(--bg-limewash)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
+                            ? "border-[#16171A] bg-[#16171A] text-[#F4F0E8] dark:border-[#E09338] dark:bg-[#241E15] dark:text-[#F3EFE7]"
+                            : "border-[var(--hairline-dark)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
                         }`}
                       >
                         {day}
@@ -167,8 +167,8 @@ export function BookingSection({
                         onClick={() => setSelectedSlotId(slot.id)}
                         className={`rounded-lg border p-3 text-left transition-colors ${
                           active
-                            ? "border-[var(--ink-primary)] bg-[var(--bg-charcoal)] text-[var(--ink-light)]"
-                            : "border-[var(--hairline-dark)] bg-[var(--bg-limewash)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
+                            ? "border-[#16171A] bg-[#16171A] text-[#F4F0E8] dark:border-[#E09338] dark:bg-[#241E15] dark:text-[#F3EFE7]"
+                            : "border-[var(--hairline-dark)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
                         }`}
                       >
                         <span className="font-mono-tabular block text-xs font-medium">
@@ -177,7 +177,7 @@ export function BookingSection({
                         <span
                           className={`mt-1 block text-xs ${
                             active
-                              ? "text-[#B8B2A6]"
+                              ? "text-[#B8B2A6] dark:text-[#CFC8BC]"
                               : "text-[var(--ink-secondary)]"
                           }`}
                         >
@@ -203,12 +203,12 @@ export function BookingSection({
                   value={visitorName}
                   onChange={(e) => setVisitorName(e.target.value)}
                   placeholder="Enter your name to personalize the message"
-                  className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--bg-limewash)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65"
+                  className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65"
                 />
               </div>
 
               {/* Live Drafted Message Preview + WhatsApp Launch */}
-              <div className="rounded-lg border border-[var(--hairline-dark)] bg-[var(--bg-limewash)] p-4">
+              <div className="rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] p-4">
                 <span className="block text-xs font-medium text-[var(--ink-secondary)]">
                   Prepared WhatsApp Message
                 </span>
@@ -225,7 +225,7 @@ export function BookingSection({
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-charcoal)] px-5 py-3 text-sm font-medium text-[var(--ink-light)] transition-colors hover:bg-[var(--sun-amber)]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-5 py-3 text-sm font-medium text-[var(--btn-primary-fg)] transition-colors hover:bg-[var(--btn-primary-hover-bg)]"
                 >
                   <span>Send Viewing Request on WhatsApp</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -234,7 +234,7 @@ export function BookingSection({
                 <button
                   type="button"
                   onClick={copyMessage}
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline-dark)] bg-[var(--bg-limewash)] px-4 py-3 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-4 py-3 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
                 >
                   {copied ? (
                     <>

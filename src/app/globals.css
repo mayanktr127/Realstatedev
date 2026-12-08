@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
   font-family: "Schibsted Grotesk";
@@ -66,8 +67,17 @@
 }
 
 :root {
-  --bg-limewash: #F4F0E8;
-  --bg-plaster: #EAE4D8;
+  color-scheme: light;
+  --surface-primary: #F4F0E8;
+  --surface-secondary: #EAE4D8;
+  --surface-elevated: #F4F0E8;
+  --surface-band: #16171A;
+  --surface-band-raised: #1E2024;
+  --btn-primary-bg: #16171A;
+  --btn-primary-fg: #F4F0E8;
+  --btn-primary-hover-bg: #B86B1B;
+  --bg-limewash: var(--surface-primary);
+  --bg-plaster: var(--surface-secondary);
   --bg-charcoal: #16171A;
   --bg-charcoal-raised: #1E2024;
   --ink-primary: #16171A;
@@ -78,10 +88,33 @@
   --sun-amber-bright: #E09338;
   --lagoon-blue: #234357;
   --hairline-dark: rgba(22, 23, 26, 0.14);
+  --hairline-strong: rgba(22, 23, 26, 0.28);
   --hairline-light: rgba(244, 240, 232, 0.16);
+  --scrollbar-track: #EAE4D8;
+  --scrollbar-thumb: rgba(22, 23, 26, 0.28);
   --font-display: "Baskervville", Georgia, serif;
   --font-sans: "Schibsted Grotesk", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html.dark {
+  color-scheme: dark;
+  --surface-primary: #0E0F12;
+  --surface-secondary: #15171C;
+  --surface-elevated: #1D2027;
+  --surface-band: #111317;
+  --surface-band-raised: #1C1F26;
+  --btn-primary-bg: #E09338;
+  --btn-primary-fg: #16171A;
+  --btn-primary-hover-bg: #EEA64F;
+  --ink-primary: #F3EFE7;
+  --ink-secondary: #B4AFA3;
+  --sun-amber: #E09338;
+  --hairline-dark: rgba(243, 239, 231, 0.13);
+  --hairline-strong: rgba(243, 239, 231, 0.24);
+  --hairline-light: rgba(243, 239, 231, 0.13);
+  --scrollbar-track: #15171C;
+  --scrollbar-thumb: rgba(243, 239, 231, 0.24);
 }
 
 html {
@@ -90,7 +123,7 @@ html {
 
 html,
 body {
-  background-color: var(--bg-limewash);
+  background-color: var(--surface-primary);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   overflow-x: clip;
@@ -108,11 +141,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-plaster);
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(22, 23, 26, 0.28);
+  background: var(--scrollbar-thumb);
   border-radius: 8px;
 }
 

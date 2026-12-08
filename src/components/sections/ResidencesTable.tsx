@@ -33,7 +33,7 @@ export function ResidencesTable({
   return (
     <section
       id="residences"
-      className="bg-[var(--bg-charcoal)] py-20 text-[var(--ink-light)] md:py-28"
+      className="border-t border-[var(--hairline-light)] bg-[var(--surface-band)] py-20 text-[var(--ink-light)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <div className="flex flex-col justify-between gap-6 border-b border-[var(--hairline-light)] pb-10 md:flex-row md:items-end">
@@ -85,7 +85,7 @@ export function ResidencesTable({
                     key={unit.id}
                     className={`transition-colors ${
                       isSelected
-                        ? "bg-[var(--bg-charcoal-raised)]"
+                        ? "bg-[var(--surface-band-raised)]"
                         : "hover:bg-white/[0.03]"
                     }`}
                   >

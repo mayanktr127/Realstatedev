@@ -35,7 +35,7 @@ export function Footer() {
   });
 
   return (
-    <footer className="border-t border-[var(--hairline-light)] bg-[#16171A] text-[#F4F0E8]">
+    <footer className="border-t border-[var(--hairline-light)] bg-[var(--surface-band)] text-[#F4F0E8]">
       <div className="mx-auto max-w-[1440px] px-6 py-16 md:px-10 md:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left: Residence Identity & Direct Entry */}

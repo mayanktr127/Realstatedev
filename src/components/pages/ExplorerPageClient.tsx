@@ -64,7 +64,7 @@ export function ExplorerPageClient() {
 
         <section
           aria-label="Live finishes and structural pins for the 3D villa model"
-          className="border-t border-[var(--hairline-dark)] bg-[var(--bg-plaster)] py-16 md:py-20"
+          className="border-t border-[var(--hairline-dark)] bg-[var(--surface-secondary)] py-16 md:py-20"
         >
           <div className="mx-auto max-w-[1440px] px-6 md:px-10">
             <div className="flex flex-col justify-between gap-6 border-b border-[var(--hairline-dark)] pb-8 md:flex-row md:items-end">
@@ -84,14 +84,14 @@ export function ExplorerPageClient() {
                 <button
                   type="button"
                   onClick={() => scrollToViewport()}
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-charcoal)] px-4 py-2 text-xs font-medium text-[var(--ink-light)] transition-colors hover:bg-[var(--sun-amber)] sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-4 py-2 text-xs font-medium text-[var(--btn-primary-fg)] transition-colors hover:bg-[var(--btn-primary-hover-bg)] sm:text-sm"
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
                   <span>Return to 3D Stage</span>
                 </button>
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--ink-primary)]/25 px-4 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] hover:bg-[var(--bg-limewash)] sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--ink-primary)]/25 px-4 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] hover:bg-[var(--surface-elevated)] sm:text-sm"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>Back to Home</span>
@@ -132,7 +132,7 @@ export function ExplorerPageClient() {
                       <button
                         type="button"
                         onClick={() => scrollToViewport(spot.id)}
-                        className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-[var(--ink-primary)]/25 px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] hover:bg-[var(--bg-limewash)]"
+                        className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-[var(--ink-primary)]/25 px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] hover:bg-[var(--surface-elevated)]"
                       >
                         <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Focus in 3D</span>
@@ -141,7 +141,7 @@ export function ExplorerPageClient() {
                   ))}
                 </ul>
 
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--hairline-dark)] bg-[var(--bg-limewash)] p-5">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] p-5">
                   <div>
                     <p className="text-sm font-semibold text-[var(--ink-primary)]">
                       Ready to see sunset light in person?
