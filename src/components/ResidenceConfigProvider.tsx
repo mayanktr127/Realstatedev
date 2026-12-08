@@ -12,15 +12,18 @@ import {
   TIMBER_FINISHES,
   VILLA_UNITS,
   WALL_FINISHES,
+  type CurrencyCode,
 } from "@/data/properties";
 
 export interface ResidenceConfigState {
   selectedUnitId: string;
   wallFinishId: string;
   timberFinishId: string;
+  currency: CurrencyCode;
   setSelectedUnitId: (id: string) => void;
   setWallFinishId: (id: string) => void;
   setTimberFinishId: (id: string) => void;
+  setCurrency: (currency: CurrencyCode) => void;
   applyConfigFromParams: (params: URLSearchParams) => string | null;
 }
 
@@ -45,6 +48,7 @@ export function ResidenceConfigProvider({ children }: { children: ReactNode }) {
   const [selectedUnitId, setSelectedUnitId] = useState("villa-4");
   const [wallFinishId, setWallFinishId] = useState("limewash");
   const [timberFinishId, setTimberFinishId] = useState("oiled-teak");
+  const [currency, setCurrency] = useState<CurrencyCode>("USD");
 
   const applyConfigFromParams = useCallback((params: URLSearchParams) => {
     const unit = params.get("unit");
@@ -70,15 +74,18 @@ export function ResidenceConfigProvider({ children }: { children: ReactNode }) {
       selectedUnitId,
       wallFinishId,
       timberFinishId,
+      currency,
       setSelectedUnitId,
       setWallFinishId,
       setTimberFinishId,
+      setCurrency,
       applyConfigFromParams,
     }),
     [
       selectedUnitId,
       wallFinishId,
       timberFinishId,
+      currency,
       applyConfigFromParams,
     ],
   );

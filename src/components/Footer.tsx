@@ -13,7 +13,9 @@ import { handleHomeSectionClick, scrollToTarget } from "@/lib/navigation";
 const TOUR_LINKS = [
   { label: "Exterior Approach", sectionId: "#arrival" },
   { label: "Stone & Timber Finishes", sectionId: "#materials" },
+  { label: "Architectural Philosophy", sectionId: "#manifesto" },
   { label: "Interior Film Walkthrough", sectionId: "#interiors" },
+  { label: "Peninsula & Neighbourhood", sectionId: "#neighbourhood" },
   { label: "Four Lagoon Plots", sectionId: "#residences" },
   { label: "Private Sunset Viewing", sectionId: "#booking" },
 ];

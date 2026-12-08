@@ -1,4 +1,28 @@
 export type VillaStatus = "Available" | "Reserved" | "Sold";
+export type CurrencyCode = "USD" | "EUR" | "AED";
+
+export const CURRENCY_CONFIG: Record<
+  CurrencyCode,
+  { code: CurrencyCode; symbol: string; rateFromUsd: number; label: string }
+> = {
+  USD: { code: "USD", symbol: "$", rateFromUsd: 1, label: "USD" },
+  EUR: { code: "EUR", symbol: "€", rateFromUsd: 0.92, label: "EUR" },
+  AED: { code: "AED", symbol: "AED ", rateFromUsd: 3.6725, label: "AED" },
+};
+
+export function formatGuidePrice(
+  priceUsd: number,
+  currency: CurrencyCode,
+  compact = false,
+): string {
+  const cfg = CURRENCY_CONFIG[currency];
+  const converted = Math.round((priceUsd * cfg.rateFromUsd) / 1000) * 1000;
+  if (compact) {
+    const millions = converted / 1_000_000;
+    return `${cfg.code} ${millions.toFixed(2)}M`;
+  }
+  return `${cfg.code} ${converted.toLocaleString("en-US")}`;
+}
 
 export interface VillaUnit {
   id: string;
@@ -8,8 +32,11 @@ export interface VillaUnit {
   plotSqm: number;
   builtSqm: number;
   bedrooms: number;
+  priceUsd: number;
   priceLabel: string;
   status: VillaStatus;
+  frontageM: number;
+  handoverQuarter: string;
   summary: string;
 }
 
@@ -111,8 +138,11 @@ export const VILLA_UNITS: VillaUnit[] = [
     plotSqm: 760,
     builtSqm: 525,
     bedrooms: 5,
+    priceUsd: 1_360_000,
     priceLabel: "Sold",
     status: "Sold",
+    frontageM: 28,
+    handoverQuarter: "Completed Showcase",
     summary:
       "Twin courtyard pavilions split by an open reflective water spine and glazed skybridge.",
   },
@@ -124,8 +154,11 @@ export const VILLA_UNITS: VillaUnit[] = [
     plotSqm: 760,
     builtSqm: 525,
     bedrooms: 5,
+    priceUsd: 1_390_000,
     priceLabel: "Sold",
     status: "Sold",
+    frontageM: 29,
+    handoverQuarter: "Completed Showcase",
     summary:
       "L-wing residence with cantilevered brise-soleil suite on pilotis and sunken conversation pit.",
   },
@@ -137,8 +170,11 @@ export const VILLA_UNITS: VillaUnit[] = [
     plotSqm: 780,
     builtSqm: 545,
     bedrooms: 5,
+    priceUsd: 1_440_000,
     priceLabel: "Reserved",
     status: "Reserved",
+    frontageM: 31,
+    handoverQuarter: "Q4 2027 (Est.)",
     summary:
       "Vaulted mono-pitch pavilion with 5.5 m lagoon teak pier and overhanging mezzanine study bridge.",
   },
@@ -150,8 +186,11 @@ export const VILLA_UNITS: VillaUnit[] = [
     plotSqm: 810,
     builtSqm: 560,
     bedrooms: 5,
+    priceUsd: 1_480_000,
     priceLabel: "USD 1,480,000 (Illustrative)",
     status: "Available",
+    frontageM: 34,
+    handoverQuarter: "Q4 2027 (Est.)",
     summary:
       "End peninsula flagship featuring 14.2 m oculus cantilever, bronze aperture, and golden-hour terrace.",
   },
@@ -972,5 +1011,51 @@ export const VIEWING_SLOTS = [
     id: "blue",
     label: "18:20 — Blue Hour",
     solarNote: "Twilight dusk · Interior warm glow",
+  },
+] as const;
+
+export const DEVELOPER_CREDENTIALS = [
+  {
+    label: "Development Enclave",
+    value: "4 Freehold Plots",
+    detail: "Low-density private peninsula masterplan",
+  },
+  {
+    label: "Delivery Milestone",
+    value: "Q4 2027 (Est.)",
+    detail: "Shell & core complete · Custom interior fit-out",
+  },
+  {
+    label: "Marine Specification",
+    value: "316L Bronze & Low-E",
+    detail: "Salt-mist resistant glazing and Roman travertine",
+  },
+  {
+    label: "Solar Orientation",
+    value: "242° – 288° W",
+    detail: "Direct water sunset axis per residence",
+  },
+] as const;
+
+export const NEIGHBOURHOOD_HIGHLIGHTS = [
+  {
+    place: "Private Lagoon Jetty & Marina",
+    travelTime: "2 min walk",
+    note: "Protected deep-water tender moorings along the south cove.",
+  },
+  {
+    place: "West Cove Beach Pavilion",
+    travelTime: "4 min walk",
+    note: "Residents-only lap pool, sauna pavilion, and sunset deck.",
+  },
+  {
+    place: "Peninsula Promenade & Dining",
+    travelTime: "7 min drive",
+    note: "Waterfront bakery, art gallery, and coastal restaurants.",
+  },
+  {
+    place: "International Heliport & Airport Link",
+    travelTime: "22 min drive",
+    note: "Express coastal highway connection with private transfer.",
   },
 ] as const;

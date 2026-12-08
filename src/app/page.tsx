@@ -3,7 +3,9 @@
 import { Navbar } from "@/components/Navbar";
 import { HeroScrollFilm } from "@/components/sections/HeroScrollFilm";
 import { MaterialsBand } from "@/components/sections/MaterialsBand";
+import { StoryManifestoSection } from "@/components/sections/StoryManifestoSection";
 import { RoomsWalkthrough } from "@/components/sections/RoomsWalkthrough";
+import { NeighbourhoodHighlights } from "@/components/sections/NeighbourhoodHighlights";
 import { ResidencesTable } from "@/components/sections/ResidencesTable";
 import { BookingSection } from "@/components/sections/BookingSection";
 import { Footer } from "@/components/Footer";
@@ -17,6 +19,8 @@ export default function HomePage() {
     setWallFinishId,
     timberFinishId,
     setTimberFinishId,
+    currency,
+    setCurrency,
   } = useResidenceConfig();
 
   const scrollToSection = (selector: string) => {
@@ -46,16 +50,23 @@ export default function HomePage() {
           onChangeWallFinish={setWallFinishId}
           onChangeTimberFinish={setTimberFinishId}
         />
+        <StoryManifestoSection />
         <RoomsWalkthrough />
+        <NeighbourhoodHighlights />
         <ResidencesTable
           selectedUnitId={selectedUnitId}
           wallFinishId={wallFinishId}
           timberFinishId={timberFinishId}
+          currency={currency}
+          onChangeCurrency={setCurrency}
           onSelectUnit={setSelectedUnitId}
           onBookUnit={handleBookUnit}
         />
         <BookingSection
           selectedUnitId={selectedUnitId}
+          wallFinishId={wallFinishId}
+          timberFinishId={timberFinishId}
+          currency={currency}
           onSelectUnit={setSelectedUnitId}
         />
       </main>
