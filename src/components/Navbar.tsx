@@ -75,7 +75,7 @@ export function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,color,backdrop-filter] duration-300 ${
         isLightScrolled
-          ? "border-b border-[#16171A]/10 bg-[#F4F0E8]/88 text-[#16171A] backdrop-blur-xl dark:border-white/10 dark:bg-[#0E0F12]/88 dark:text-[#F3EFE7]"
+          ? "border-b border-[#16171A]/12 bg-[#F4F0E8]/95 text-[#16171A] backdrop-blur-xl dark:border-white/10 dark:bg-[#0E0F12]/90 dark:text-[#F3EFE7]"
           : "border-b border-transparent bg-gradient-to-b from-[#16171A]/68 via-[#16171A]/28 to-transparent text-[#F4F0E8]"
       }`}
     >
@@ -183,7 +183,7 @@ export function Navbar() {
             onClick={(e) => handleHashClick(e, "#booking")}
             className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 active:scale-[0.98] md:inline-flex lg:text-sm ${
               isLightScrolled
-                ? "bg-[#16171A] text-[#F4F0E8] hover:bg-[#B86B1B] dark:bg-[#E09338] dark:text-[#16171A] dark:hover:bg-[#EEA64F]"
+                ? "border border-[#16171A]/15 bg-[#16171A] text-[#F4F0E8] hover:bg-[#B86B1B] dark:border-transparent dark:bg-[#E09338] dark:text-[#16171A] dark:hover:bg-[#EEA64F]"
                 : "bg-[#F4F0E8] text-[#16171A] hover:bg-[#E09338]"
             }`}
           >

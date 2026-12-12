@@ -165,11 +165,20 @@ export function RoomsWalkthrough() {
                 className="grid items-center gap-8 border-t border-[var(--hairline-dark)] pt-12 lg:grid-cols-12 lg:gap-12"
               >
                 <div
-                  className={`overflow-hidden rounded-xl bg-[var(--bg-plaster)] lg:col-span-7 ${
+                  className={`group relative overflow-hidden rounded-xl border border-[var(--hairline-dark)] bg-[var(--bg-plaster)] lg:col-span-7 ${
                     reverse ? "lg:order-2" : ""
                   }`}
                 >
                   <RoomVideoMedia room={room} reducedMotion={reducedMotion} />
+                  {/* Architectural blueprint corner reticles revealed subtly on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-3 rounded-lg border border-dashed border-[#EAE4D8]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  >
+                    <span className="font-mono-tabular absolute top-2.5 left-3 rounded bg-[#16171A]/75 px-2 py-0.5 text-[10px] tracking-wider text-[#F6BA6F] backdrop-blur-sm">
+                      {room.area}
+                    </span>
+                  </div>
                 </div>
 
                 <div

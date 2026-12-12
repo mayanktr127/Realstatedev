@@ -1039,23 +1039,317 @@ export const DEVELOPER_CREDENTIALS = [
 
 export const NEIGHBOURHOOD_HIGHLIGHTS = [
   {
+    id: "marina-jetty",
     place: "Private Lagoon Jetty & Marina",
+    category: "Marina",
     travelTime: "2 min walk",
+    distance: "140 m South Cove",
+    sunsetAxis: "252° SW Shelter",
+    coords: { x: 430, y: 278 },
+    image: "/images/villa-3-exterior.png",
+    highlights: ["Four 14 m private tender slips", "Kayak & paddle launch ramp", "24/7 harbormaster security"],
     note: "Protected deep-water tender moorings along the south cove.",
   },
   {
+    id: "beach-pavilion",
     place: "West Cove Beach Pavilion",
+    category: "Club & Spa",
     travelTime: "4 min walk",
+    distance: "320 m Peninsula Tip",
+    sunsetAxis: "276° W Horizon",
+    coords: { x: 145, y: 142 },
+    image: "/images/villa-4-exterior.png",
+    highlights: ["25 m mineral lap pool", "Cedar sauna & ice plunge", "Sunset bar for residents"],
     note: "Residents-only lap pool, sauna pavilion, and sunset deck.",
   },
   {
+    id: "lagoon-reserve",
+    place: "Tidal Mangrove Kayak Reserve",
+    category: "Nature",
+    travelTime: "5 min walk",
+    distance: "410 m North Spit",
+    sunsetAxis: "305° NW Estuary",
+    coords: { x: 240, y: 68 },
+    image: "/images/villa-1-exterior.png",
+    highlights: ["Zero-motor protected waters", "Flamingo & osprey sanctuary", "Dawn boardwalk trail"],
+    note: "Engine-free saltwater sanctuary bordering the north dunes.",
+  },
+  {
+    id: "promenade-dining",
     place: "Peninsula Promenade & Dining",
+    category: "Dining",
     travelTime: "7 min drive",
+    distance: "3.8 km Coastal Drive",
+    sunsetAxis: "260° W Quarter",
+    coords: { x: 486, y: 120 },
+    image: "/images/rooms/living-pavilion.jpg",
+    highlights: ["Artisan sourdough & espresso", "Waterfront seafood brasserie", "Curated sculpture gallery"],
     note: "Waterfront bakery, art gallery, and coastal restaurants.",
   },
   {
+    id: "coastal-golf",
+    place: "Headland Links & Wellness Club",
+    category: "Leisure",
+    travelTime: "11 min drive",
+    distance: "7.2 km Ridge",
+    sunsetAxis: "235° SW Ridge",
+    coords: { x: 512, y: 205 },
+    image: "/images/villa-2-exterior.png",
+    highlights: ["18-hole oceanside links", "Clay tennis courts", "Longevity & physiotherapy suite"],
+    note: "Championship sea-breeze course and private court club.",
+  },
+  {
+    id: "heliport-airport",
     place: "International Heliport & Airport Link",
+    category: "Transit",
     travelTime: "22 min drive",
+    distance: "18.5 km Express Causeway",
+    sunsetAxis: "East Mainland Gate",
+    coords: { x: 536, y: 58 },
+    image: "/images/rooms/lagoon-suite.jpg",
+    highlights: ["Private helipad pad (8 min slot)", "Dedicated chauffeur lounge", "Direct customs FBO link"],
     note: "Express coastal highway connection with private transfer.",
+  },
+] as const;
+
+export interface FloorPlanRoom {
+  id: string;
+  label: string;
+  dims: string;
+  areaSqm: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  kind: "living" | "dining" | "water" | "deck" | "stair" | "suite" | "service";
+}
+
+export interface VillaFloorPlanSpec {
+  unitId: string;
+  plotDims: string;
+  groundTotalSqm: number;
+  upperTotalSqm: number;
+  terraceTotalSqm: number;
+  groundRooms: FloorPlanRoom[];
+  upperRooms: FloorPlanRoom[];
+}
+
+export const VILLA_FLOOR_PLANS: Record<string, VillaFloorPlanSpec> = {
+  "villa-1": {
+    unitId: "villa-1",
+    plotDims: "28.0 m × 27.1 m",
+    groundTotalSqm: 310,
+    upperTotalSqm: 215,
+    terraceTotalSqm: 148,
+    groundRooms: [
+      { id: "v1-g1", label: "East Living Salon", dims: "5.2 × 8.0 m", areaSqm: 92, x: 252, y: 120, w: 126, h: 112, kind: "living" },
+      { id: "v1-g2", label: "Reflecting Water Spine", dims: "3.2 × 9.6 m", areaSqm: 31, x: 184, y: 96, w: 62, h: 136, kind: "water" },
+      { id: "v1-g3", label: "West Wine Banquet", dims: "5.2 × 8.0 m", areaSqm: 88, x: 52, y: 120, w: 126, h: 112, kind: "dining" },
+      { id: "v1-g4", label: "Courtyard Stair Gallery", dims: "1.5 × 5.8 m", areaSqm: 24, x: 196, y: 102, w: 38, h: 52, kind: "stair" },
+      { id: "v1-g5", label: "Lagoon Infinity Pool", dims: "11.4 × 3.9 m", areaSqm: 44, x: 64, y: 242, w: 300, h: 64, kind: "water" },
+    ],
+    upperRooms: [
+      { id: "v1-u1", label: "West Primary Canopy Suite", dims: "5.2 × 6.8 m", areaSqm: 68, x: 52, y: 118, w: 126, h: 108, kind: "suite" },
+      { id: "v1-u2", label: "Glazed Skybridge", dims: "3.7 × 2.8 m", areaSqm: 18, x: 184, y: 118, w: 62, h: 54, kind: "stair" },
+      { id: "v1-u3", label: "East Spa Gallery Suite", dims: "5.2 × 6.8 m", areaSqm: 64, x: 252, y: 118, w: 126, h: 108, kind: "suite" },
+      { id: "v1-u4", label: "Paired Sunset Balconies", dims: "10.2 × 2.0 m", areaSqm: 42, x: 52, y: 232, w: 326, h: 36, kind: "deck" },
+    ],
+  },
+  "villa-2": {
+    unitId: "villa-2",
+    plotDims: "29.0 m × 26.2 m",
+    groundTotalSqm: 315,
+    upperTotalSqm: 210,
+    terraceTotalSqm: 152,
+    groundRooms: [
+      { id: "v2-g1", label: "Sunken Conversation Pit", dims: "5.4 × 4.8 m", areaSqm: 64, x: 158, y: 104, w: 96, h: 86, kind: "living" },
+      { id: "v2-g2", label: "L-Corner Kitchen & Dining", dims: "5.8 × 5.2 m", areaSqm: 78, x: 52, y: 104, w: 100, h: 86, kind: "dining" },
+      { id: "v2-g3", label: "Switchback Core Stair", dims: "3.4 × 4.0 m", areaSqm: 28, x: 260, y: 104, w: 114, h: 86, kind: "stair" },
+      { id: "v2-g4", label: "Sheltered Pergola Deck", dims: "4.2 × 4.0 m", areaSqm: 42, x: 52, y: 196, w: 108, h: 74, kind: "deck" },
+      { id: "v2-g5", label: "L-Turn Plunge Pool", dims: "8.4 × 4.0 m", areaSqm: 41, x: 64, y: 248, w: 236, h: 58, kind: "water" },
+    ],
+    upperRooms: [
+      { id: "v2-u1", label: "Cantilevered Brise-Soleil Suite", dims: "4.8 × 5.6 m", areaSqm: 72, x: 260, y: 138, w: 114, h: 128, kind: "suite" },
+      { id: "v2-u2", label: "Gallery Library & Void", dims: "7.8 × 4.4 m", areaSqm: 66, x: 52, y: 104, w: 200, h: 82, kind: "living" },
+      { id: "v2-u3", label: "Switchback Arrival Bridge", dims: "3.4 × 3.0 m", areaSqm: 22, x: 260, y: 104, w: 114, h: 30, kind: "stair" },
+    ],
+  },
+  "villa-3": {
+    unitId: "villa-3",
+    plotDims: "31.0 m × 25.2 m",
+    groundTotalSqm: 330,
+    upperTotalSqm: 215,
+    terraceTotalSqm: 164,
+    groundRooms: [
+      { id: "v3-g1", label: "6.8 m Vaulted Living Hall", dims: "6.4 × 7.6 m", areaSqm: 106, x: 146, y: 104, w: 138, h: 118, kind: "living" },
+      { id: "v3-g2", label: "Colonnade Long-Table Dining", dims: "4.6 × 7.6 m", areaSqm: 74, x: 52, y: 104, w: 88, h: 118, kind: "dining" },
+      { id: "v3-g3", label: "Steel-Stringer Loft Stair", dims: "3.2 × 7.6 m", areaSqm: 34, x: 290, y: 104, w: 88, h: 118, kind: "stair" },
+      { id: "v3-g4", label: "5.5 m Lagoon Teak Pier", dims: "3.2 × 5.8 m", areaSqm: 38, x: 178, y: 230, w: 74, h: 84, kind: "deck" },
+      { id: "v3-g5", label: "Flanking Horizon Pools", dims: "11.4 × 4.6 m", areaSqm: 52, x: 56, y: 230, w: 316, h: 74, kind: "water" },
+    ],
+    upperRooms: [
+      { id: "v3-u1", label: "Mezzanine Study Bridge", dims: "9.4 × 3.8 m", areaSqm: 58, x: 158, y: 104, w: 158, h: 72, kind: "living" },
+      { id: "v3-u2", label: "Vaulted Loft Primary Suite", dims: "5.0 × 4.8 m", areaSqm: 68, x: 52, y: 104, w: 100, h: 84, kind: "suite" },
+      { id: "v3-u3", label: "Double-Height Living Void", dims: "12.0 × 3.6 m", areaSqm: 44, x: 52, y: 194, w: 326, h: 42, kind: "deck" },
+    ],
+  },
+  "villa-4": {
+    unitId: "villa-4",
+    plotDims: "34.0 m × 23.8 m",
+    groundTotalSqm: 340,
+    upperTotalSqm: 220,
+    terraceTotalSqm: 175,
+    groundRooms: [
+      { id: "v4-g1", label: "Living Pavilion", dims: "7.8 × 6.8 m", areaSqm: 94, x: 156, y: 104, w: 114, h: 116, kind: "living" },
+      { id: "v4-g2", label: "Gallery Dining", dims: "5.4 × 6.8 m", areaSqm: 72, x: 52, y: 104, w: 98, h: 116, kind: "dining" },
+      { id: "v4-g3", label: "Travertine Stair", dims: "3.6 × 6.8 m", areaSqm: 38, x: 276, y: 104, w: 98, h: 116, kind: "stair" },
+      { id: "v4-g4", label: "Infinity Lap Pool", dims: "10.2 × 3.9 m", areaSqm: 46, x: 56, y: 234, w: 236, h: 68, kind: "water" },
+      { id: "v4-g5", label: "Teak Deck", dims: "3.4 × 4.1 m", areaSqm: 32, x: 300, y: 234, w: 74, h: 68, kind: "deck" },
+    ],
+    upperRooms: [
+      { id: "v4-u1", label: "West Lagoon Primary Suite", dims: "7.6 × 5.8 m", areaSqm: 68, x: 52, y: 104, w: 204, h: 112, kind: "suite" },
+      { id: "v4-u2", label: "Oculus Mezzanine Gallery", dims: "3.6 × 6.2 m", areaSqm: 44, x: 262, y: 104, w: 112, h: 112, kind: "living" },
+      { id: "v4-u3", label: "Wraparound Glass Sunset Deck", dims: "12.0 × 2.1 m", areaSqm: 48, x: 52, y: 222, w: 322, h: 36, kind: "deck" },
+    ],
+  },
+};
+
+export interface ConstructionStage {
+  label: string;
+  percent: number;
+  dateNote: string;
+}
+
+export interface VillaConstructionStatus {
+  unitId: string;
+  overallPercent: number;
+  phaseSummary: string;
+  lastDispatch: string;
+  stages: ConstructionStage[];
+}
+
+export const CONSTRUCTION_TRACKER: Record<string, VillaConstructionStatus> = {
+  "villa-1": {
+    unitId: "villa-1",
+    overallPercent: 100,
+    phaseSummary: "Completed Showcase · Handed Over",
+    lastDispatch: "Final commissioning & marine landscape mature · Plot I",
+    stages: [
+      { label: "Marine Piling & Seawall", percent: 100, dateNote: "Complete" },
+      { label: "Superstructure & Skybridge", percent: 100, dateNote: "Complete" },
+      { label: "Low-E Glazing & Bronze", percent: 100, dateNote: "Complete" },
+      { label: "Travertine & Teak Fit-Out", percent: 100, dateNote: "Complete" },
+    ],
+  },
+  "villa-2": {
+    unitId: "villa-2",
+    overallPercent: 100,
+    phaseSummary: "Completed Showcase · Handed Over",
+    lastDispatch: "Cantilevered brise-soleil & plunge pergola commissioned · Plot II",
+    stages: [
+      { label: "Marine Piling & Seawall", percent: 100, dateNote: "Complete" },
+      { label: "L-Wing Steel Cantilever", percent: 100, dateNote: "Complete" },
+      { label: "Cedar Screens & Glazing", percent: 100, dateNote: "Complete" },
+      { label: "Conversation Pit & Commissioning", percent: 100, dateNote: "Complete" },
+    ],
+  },
+  "villa-3": {
+    unitId: "villa-3",
+    overallPercent: 74,
+    phaseSummary: "74% Complete · Facade & Pier Glazing Active",
+    lastDispatch: "5.5 m jetty pilings cured; bronze mezzanine frames arriving · Nov 2026",
+    stages: [
+      { label: "Marine Piling & Pier Foundation", percent: 100, dateNote: "Mar 2026" },
+      { label: "Mono-Pitch Canopy & Mezzanine", percent: 100, dateNote: "Aug 2026" },
+      { label: "Double-Height Bronze & Glass", percent: 68, dateNote: "In Progress" },
+      { label: "Acoustic Teak & MEP Fit-Out", percent: 28, dateNote: "Est. Q4 2027" },
+    ],
+  },
+  "villa-4": {
+    unitId: "villa-4",
+    overallPercent: 68,
+    phaseSummary: "68% Complete · Shell Complete, Glazing Underway",
+    lastDispatch: "14.2 m oculus slab poured; Roman travertine stair anchor tested · Dec 2026",
+    stages: [
+      { label: "Peninsula Seawall & Infinity Basin", percent: 100, dateNote: "Apr 2026" },
+      { label: "Cantilever Oculus Superstructure", percent: 100, dateNote: "Oct 2026" },
+      { label: "Brushed Bronze & Triple Low-E", percent: 54, dateNote: "In Progress" },
+      { label: "Custom Millwork & Lighting", percent: 18, dateNote: "Est. Q4 2027" },
+    ],
+  },
+};
+
+export const ENGINEERING_SPECS = [
+  {
+    metric: "SHGC 0.24",
+    title: "Solar-Calibrated Triple Low-E Glazing",
+    detail: "Argon-filled 3.40 m acoustic panes block 76% of late-afternoon heat while keeping visible daylight crystal clear.",
+  },
+  {
+    metric: "C50 · 316L",
+    title: "Marine Sulfate Concrete & Bronze Hardware",
+    detail: "Micro-silica sea-wall footings and brushed 316L marine bronze frames engineered for zero coastal pitting.",
+  },
+  {
+    metric: "18.4 kWp",
+    title: "Concealed Solar Array & Rainwater Cistern",
+    detail: "Flush rooftop PV panels paired with a 45,000 L sub-plinth filtration cistern feeding landscape irrigation.",
+  },
+  {
+    metric: "MERV-15 · UV",
+    title: "Hospital-Grade Air & Mineral Pool Loops",
+    detail: "Whisper-quiet enthalpy fresh-air recovery paired with low-chlorine copper-silver mineral pool sanitation.",
+  },
+] as const;
+
+export const DEVELOPER_TRACK_RECORD = {
+  deliveredArea: "1.45M sq. ft.",
+  completedProjects: "6 Waterfront Enclaves",
+  architecturalLead: "Atelier Nord & Coastal Structural Partners",
+  escrowStatus: "100% Ring-Fenced Construction Escrow · Registration #MRN-WP-2027",
+  awards: [
+    "International Architecture Coastal Honour — Shortlisted",
+    "LEED Gold Equivalent Envelope Efficiency Target",
+  ],
+  legalDocs: [
+    { id: "escrow-cert", title: "Escrow & Plot Title Summary", format: "PDF Dossier · 1.2 MB", access: "Open" },
+    { id: "mep-spec", title: "316L Marine & Low-E Envelope Schedule", format: "PDF Spec · 2.4 MB", access: "Open" },
+    { id: "vip-bim", title: "Private VIP Broker Stack & BIM CAD Pack", format: "Encrypted Archive", access: "VIP" },
+  ],
+} as const;
+
+export const CLUB_AMENITIES = [
+  {
+    title: "Deep-Water Resident Marina",
+    tag: "4 Private Slips",
+    detail: "Allocated 14 m protected mooring beside South Cove with shore power, fresh water hookup, and deckhand concierge.",
+  },
+  {
+    title: "The West Cove Bathhouse",
+    tag: "25 m Mineral Pool",
+    detail: "Heated basalt saltwater lap pool, Finnish cedar sauna, vitality plunge, and private treatment suite for owners.",
+  },
+  {
+    title: "Acoustic Salon & Wine Cellar",
+    tag: "Private Lockers",
+    detail: "Sound-isolated listening lounge, resident humidity-controlled cellar lockers, and private sunset chef dining.",
+  },
+] as const;
+
+export const COASTAL_INSIGHTS = [
+  {
+    tag: "Solar Microclimate",
+    title: "Why West-Azimuth Peninsulas Hold Value",
+    summary: "Plots between 242° and 288° W capture year-round evening water reflections while cantilevered 2.1 m soffits block zenith summer glare.",
+  },
+  {
+    tag: "Material Longevity",
+    title: "Roman Travertine vs. Cast Coastal Stone",
+    summary: "Honed open-pore travertine patinates gracefully under salt air and stays cool underfoot around infinity water edges without slippery gloss.",
+  },
+  {
+    tag: "Low-Density Supply",
+    title: "Four Freehold Residences on an 810 m² Avg. Footprint",
+    summary: "Restricting the entire headland tip to four detached pavilions preserves permanent horizon sightlines and acoustic privacy.",
   },
 ] as const;

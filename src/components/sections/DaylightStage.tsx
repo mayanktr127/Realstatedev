@@ -10,13 +10,16 @@ import {
   Eye,
   Film,
   Layers,
+  Map as MapIcon,
   Minus,
   Plus,
   RotateCcw,
+  ScanLine,
   Sun,
   X,
   ZoomIn,
 } from "lucide-react";
+import { FloorPlanViewer } from "@/components/FloorPlanViewer";
 import {
   getVillaArchitectureConfig,
   VILLA_UNITS,
@@ -265,13 +268,20 @@ function VillaZoomModal({
   villa,
   initialTabId,
   onSelectTab,
+  onSelectUnit,
+  wallFinishId,
+  timberFinishId,
   onClose,
 }: {
   villa: VillaMediaEntry;
   initialTabId: VillaVideoTabId;
   onSelectTab: (tabId: VillaVideoTabId) => void;
+  onSelectUnit: (unitId: string) => void;
+  wallFinishId: string;
+  timberFinishId: string;
   onClose: () => void;
 }) {
+  const [inspectMode, setInspectMode] = useState<"stills" | "floorplan">("stills");
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const stageRef = useRef<HTMLDivElement>(null);
@@ -343,64 +353,99 @@ function VillaZoomModal({
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            role="tablist"
-            aria-label="Inspect villa scene still"
-            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/30 p-1"
+            role="group"
+            aria-label="Inspect mode: photography stills or architectural floor plans"
+            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/45 p-1"
           >
-            {villa.scenes.map((item) => {
-              const active = item.id === scene.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onSelectTab(item.id)}
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${active
-                      ? "bg-[var(--sun-amber-bright)] text-[#16171A]"
-                      : "text-[#EAE4D8]/85 hover:text-white"
-                    }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              aria-pressed={inspectMode === "stills"}
+              onClick={() => setInspectMode("stills")}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                inspectMode === "stills"
+                  ? "bg-[#F4F0E8] text-[#16171A]"
+                  : "text-[#EAE4D8]/85 hover:text-white"
+              }`}
+            >
+              Stills &amp; Joinery
+            </button>
+            <button
+              type="button"
+              aria-pressed={inspectMode === "floorplan"}
+              onClick={() => setInspectMode("floorplan")}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                inspectMode === "floorplan"
+                  ? "bg-[#E09338] text-[#16171A]"
+                  : "text-[#EAE4D8]/85 hover:text-white"
+              }`}
+            >
+              2D Floor Plans
+            </button>
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/30 px-2 py-1">
-            <button
-              type="button"
-              onClick={() => adjustZoom(-0.5)}
-              aria-label="Zoom out"
-              disabled={zoom <= 1}
-              className="rounded-full p-1 text-[#EAE4D8] hover:text-white disabled:opacity-40"
-            >
-              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            <span className="font-mono-tabular min-w-[3.2rem] text-center text-xs text-[#EAE4D8]">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={() => adjustZoom(0.5)}
-              aria-label="Zoom in"
-              disabled={zoom >= 3}
-              className="rounded-full p-1 text-[#EAE4D8] hover:text-white disabled:opacity-40"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setZoom(1);
-                setPan({ x: 0, y: 0 });
-              }}
-              aria-label="Reset zoom"
-              className="rounded-full px-2 py-0.5 text-xs text-[#B8B2A6] hover:text-white"
-            >
-              Reset
-            </button>
-          </div>
+          {inspectMode === "stills" && (
+            <>
+              <div
+                role="tablist"
+                aria-label="Inspect villa scene still"
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/30 p-1"
+              >
+                {villa.scenes.map((item) => {
+                  const active = item.id === scene.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => onSelectTab(item.id)}
+                      className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${active
+                          ? "bg-[var(--sun-amber-bright)] text-[#16171A]"
+                          : "text-[#EAE4D8]/85 hover:text-white"
+                        }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/30 px-2 py-1">
+                <button
+                  type="button"
+                  onClick={() => adjustZoom(-0.5)}
+                  aria-label="Zoom out"
+                  disabled={zoom <= 1}
+                  className="rounded-full p-1 text-[#EAE4D8] hover:text-white disabled:opacity-40"
+                >
+                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <span className="font-mono-tabular min-w-[3.2rem] text-center text-xs text-[#EAE4D8]">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => adjustZoom(0.5)}
+                  aria-label="Zoom in"
+                  disabled={zoom >= 3}
+                  className="rounded-full p-1 text-[#EAE4D8] hover:text-white disabled:opacity-40"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoom(1);
+                    setPan({ x: 0, y: 0 });
+                  }}
+                  aria-label="Reset zoom"
+                  className="rounded-full px-2 py-0.5 text-xs text-[#B8B2A6] hover:text-white"
+                >
+                  Reset
+                </button>
+              </div>
+            </>
+          )}
 
           <button
             type="button"
@@ -414,61 +459,74 @@ function VillaZoomModal({
         </div>
       </div>
 
-      {/* Interactive Pan & Zoom Image Stage */}
-      <div
-        ref={stageRef}
-        onDoubleClick={() => {
-          if (zoom > 1.2) {
-            setZoom(1);
-            setPan({ x: 0, y: 0 });
-          } else {
-            setZoom(2);
-          }
-        }}
-        onPointerDown={(ev) => {
-          if (zoom <= 1) return;
-          dragRef.current = {
-            active: true,
-            startX: ev.clientX,
-            startY: ev.clientY,
-            origX: pan.x,
-            origY: pan.y,
-          };
-          ev.currentTarget.setPointerCapture(ev.pointerId);
-        }}
-        onPointerMove={(ev) => {
-          if (!dragRef.current.active) return;
-          const limit = (zoom - 1) * 380;
-          const nx = dragRef.current.origX + (ev.clientX - dragRef.current.startX);
-          const ny = dragRef.current.origY + (ev.clientY - dragRef.current.startY);
-          setPan({
-            x: Math.min(Math.max(nx, -limit), limit),
-            y: Math.min(Math.max(ny, -limit * 0.7), limit * 0.7),
-          });
-        }}
-        onPointerUp={() => {
-          dragRef.current.active = false;
-        }}
-        className={`relative flex flex-1 items-center justify-center overflow-hidden p-4 select-none sm:p-8 ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
-          }`}
-      >
-        <div
-          style={{
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-          }}
-          className="max-h-full max-w-6xl transition-transform duration-150 ease-out"
-        >
-          <VillaPosterImage
-            posterUrl={scene.posterUrl}
-            fallbackPosterUrl={scene.fallbackPosterUrl}
-            alt={scene.alt}
-            className="max-h-[76vh] w-auto rounded-lg object-contain shadow-2xl"
+      {/* Body: Interactive Stills OR 2D Architectural Floor Plans */}
+      {inspectMode === "floorplan" ? (
+        <div className="flex flex-1 items-center justify-center overflow-y-auto p-4 sm:p-8">
+          <FloorPlanViewer
+            unitId={villa.id}
+            wallFinishId={wallFinishId}
+            timberFinishId={timberFinishId}
+            onSelectUnit={onSelectUnit}
           />
         </div>
-      </div>
+      ) : (
+        <div
+          ref={stageRef}
+          onDoubleClick={() => {
+            if (zoom > 1.2) {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            } else {
+              setZoom(2);
+            }
+          }}
+          onPointerDown={(ev) => {
+            if (zoom <= 1) return;
+            dragRef.current = {
+              active: true,
+              startX: ev.clientX,
+              startY: ev.clientY,
+              origX: pan.x,
+              origY: pan.y,
+            };
+            ev.currentTarget.setPointerCapture(ev.pointerId);
+          }}
+          onPointerMove={(ev) => {
+            if (!dragRef.current.active) return;
+            const limit = (zoom - 1) * 380;
+            const nx = dragRef.current.origX + (ev.clientX - dragRef.current.startX);
+            const ny = dragRef.current.origY + (ev.clientY - dragRef.current.startY);
+            setPan({
+              x: Math.min(Math.max(nx, -limit), limit),
+              y: Math.min(Math.max(ny, -limit * 0.7), limit * 0.7),
+            });
+          }}
+          onPointerUp={() => {
+            dragRef.current.active = false;
+          }}
+          className={`relative flex flex-1 items-center justify-center overflow-hidden p-4 select-none sm:p-8 ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
+            }`}
+        >
+          <div
+            style={{
+              transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+            }}
+            className="max-h-full max-w-6xl transition-transform duration-150 ease-out"
+          >
+            <VillaPosterImage
+              posterUrl={scene.posterUrl}
+              fallbackPosterUrl={scene.fallbackPosterUrl}
+              alt={scene.alt}
+              className="max-h-[76vh] w-auto rounded-lg object-contain shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
 
       <div className="border-t border-white/10 px-4 py-2.5 text-center text-xs text-[#B8B2A6]">
-        Scroll or double-click to zoom · Drag when zoomed to inspect architectural joinery &amp; finishes
+        {inspectMode === "floorplan"
+          ? "Click any room zone to inspect exact room dimensions · Switch Ground & Upper levels above"
+          : "Scroll or double-click to zoom · Drag when zoomed to inspect architectural joinery & finishes"}
       </div>
     </div>
   );
@@ -515,6 +573,8 @@ export function DaylightStage({
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [freeExplore, setFreeExplore] = useState(false);
+  const [masterplanMode, setMasterplanMode] = useState(false);
+  const [terraceHorizonMode, setTerraceHorizonMode] = useState(false);
   const [cutawayOverride, setCutawayOverride] = useState<boolean | null>(null);
   const [solarOverride, setSolarOverride] = useState<number | null>(null);
   const [showAllPins, setShowAllPins] = useState(false);
@@ -523,6 +583,14 @@ export function DaylightStage({
   const [activeInsideView, setActiveInsideView] =
     useState<InsideViewPreset | null>(null);
   const [insideFlightId, setInsideFlightId] = useState(0);
+  const [scanTriggerId, setScanTriggerId] = useState(0);
+
+  const LIGHT_MOODS = [
+    { id: "morning", label: "Morning", hour: 10.2 },
+    { id: "noon", label: "Daylight", hour: 13.8 },
+    { id: "golden", label: "Golden Dusk", hour: 17.45 },
+    { id: "twilight", label: "Twilight", hour: 18.75 },
+  ] as const;
 
   // Detect mobile viewport or data-saver / slow cellular connections for poster fallback
   useEffect(() => {
@@ -619,6 +687,8 @@ export function DaylightStage({
 
   const jumpToChapter = (index: number) => {
     setFreeExplore(false);
+    setMasterplanMode(false);
+    setTerraceHorizonMode(false);
     setActiveHotspot(null);
     setActiveInsideView(null);
     setCutawayOverride(null);
@@ -640,8 +710,11 @@ export function DaylightStage({
 
   const handleSelectHotspot = (hotspot: ArchitecturalHotspot) => {
     setActiveInsideView(null);
+    setMasterplanMode(false);
+    setTerraceHorizonMode(false);
     setActiveHotspot(hotspot);
     setFreeExplore(false);
+    setScanTriggerId((n) => n + 1);
     if (hotspot.meshName === "TravertineStairs") {
       setCutawayOverride(true);
     }
@@ -650,6 +723,7 @@ export function DaylightStage({
   const handleSelectResidence = (unitId: string) => {
     setActiveHotspot(null);
     setActiveInsideView(null);
+    setTerraceHorizonMode(false);
     setCutawayOverride(null);
     setFreeExplore(false);
     onSelectUnit(unitId);
@@ -657,6 +731,8 @@ export function DaylightStage({
 
   const handleEnterInsideView = (view: InsideViewPreset) => {
     setActiveHotspot(null);
+    setMasterplanMode(false);
+    setTerraceHorizonMode(false);
     setFreeExplore(false);
     setCutawayOverride(false);
     setActiveInsideView(view);
@@ -666,6 +742,8 @@ export function DaylightStage({
   const resetCameraToScroll = () => {
     setActiveHotspot(null);
     setActiveInsideView(null);
+    setMasterplanMode(false);
+    setTerraceHorizonMode(false);
     setFreeExplore(false);
     setCutawayOverride(null);
     setSolarOverride(null);
@@ -701,6 +779,8 @@ export function DaylightStage({
             scrollProgress={scrollProgress}
             freeExplore={freeExplore}
             cutaway={cutaway}
+            masterplanMode={masterplanMode}
+            terraceHorizonMode={terraceHorizonMode}
             wallFinishId={wallFinishId}
             timberFinishId={timberFinishId}
             solarHour={solarHour}
@@ -708,8 +788,13 @@ export function DaylightStage({
             activeHotspot={activeHotspot}
             activeInsideView={activeInsideView}
             insideFlightId={insideFlightId}
+            scanTriggerId={scanTriggerId}
             showAllPins={showAllPins}
             onSelectHotspot={handleSelectHotspot}
+            onSelectPlot={(unitId) => {
+              onSelectUnit(unitId);
+              setMasterplanMode(false);
+            }}
           />
         )}
 
@@ -728,7 +813,7 @@ export function DaylightStage({
               <div
                 role="tablist"
                 aria-label="Architectural video scenes"
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#16171A]/78 p-1 backdrop-blur-md"
+                className="liquid-glass-pill inline-flex items-center gap-1 rounded-full p-1"
               >
                 {activeVillaMedia.scenes.map((scene) => {
                   const isCurrent = scene.id === activeVideoId;
@@ -753,13 +838,14 @@ export function DaylightStage({
               <div
                 role="tablist"
                 aria-label="Spatial walkthrough chapters"
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#16171A]/78 p-1 backdrop-blur-md"
+                className="liquid-glass-pill inline-flex items-center gap-1 rounded-full p-1"
               >
                 {chapters.map((chapter, idx) => {
                   const isCurrent =
                     idx === activeChapterIndex &&
                     !activeHotspot &&
                     !activeInsideView &&
+                    !masterplanMode &&
                     !freeExplore;
                   return (
                     <button
@@ -777,6 +863,26 @@ export function DaylightStage({
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={masterplanMode}
+                  onClick={() => {
+                    setActiveHotspot(null);
+                    setActiveInsideView(null);
+                    setTerraceHorizonMode(false);
+                    setFreeExplore(false);
+                    setMasterplanMode((prev) => !prev);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium sm:px-3 ${
+                    masterplanMode
+                      ? "bg-[#E09338] text-[#16171A]"
+                      : "text-[#EAE4D8]/90 hover:text-white"
+                  }`}
+                >
+                  <MapIcon className="h-3 w-3" aria-hidden="true" />
+                  <span>Enclave</span>
+                </button>
               </div>
             )}
 
@@ -815,7 +921,7 @@ export function DaylightStage({
             <div
               role="group"
               aria-label="Select villa residence"
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#16171A]/78 p-1 backdrop-blur-md"
+              className="liquid-glass-pill inline-flex items-center gap-1 rounded-full p-1"
             >
               {VILLA_MEDIA_ENTRIES.map((villa) => {
                 const isSelected = villa.id === activeVillaMedia.id;
@@ -840,7 +946,7 @@ export function DaylightStage({
             <div
               role="group"
               aria-label="Toggle between Video View and interactive 3D View"
-              className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/18 bg-[#16171A]/85 p-1 backdrop-blur-md"
+              className="liquid-glass-pill ml-auto inline-flex items-center gap-1 rounded-full p-1"
             >
               <button
                 type="button"
@@ -874,7 +980,7 @@ export function DaylightStage({
             {/* Left Copy Block */}
             <div className="pointer-events-auto max-w-xl text-[#F4F0E8]">
               {viewMode === "video" ? (
-                <div className="rounded-xl border border-white/14 bg-[#16171A]/82 p-4 backdrop-blur-md sm:p-5">
+                <div className="liquid-glass-card rounded-xl p-4 sm:p-5">
                   <p className="font-mono-tabular mb-1.5 text-xs text-[var(--sun-amber-bright)]">
                     {activeVillaMedia.name} · {activeVillaMedia.facingLabel} ·{" "}
                     {activeVillaMedia.sizeLabel}
@@ -905,14 +1011,18 @@ export function DaylightStage({
                   </div>
                 </div>
               ) : activeInsideView ? (
-                <div className="rounded-xl border border-[#E09338]/40 bg-[#16171A]/88 p-4 backdrop-blur-md sm:p-5">
+                <div className="rounded-xl border border-[#E09338]/40 bg-[#16171A]/90 p-4 backdrop-blur-md sm:p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <HeadingTag className="font-display text-2xl leading-tight sm:text-3xl">
-                        {activeInsideView.title}
+                        {terraceHorizonMode
+                          ? `${selectedUnit.name} Terrace Horizon (${selectedUnit.azimuthDeg}° W)`
+                          : activeInsideView.title}
                       </HeadingTag>
                       <p className="font-mono-tabular mt-1 text-xs text-[var(--sun-amber-bright)]">
-                        {activeInsideView.specs}
+                        {terraceHorizonMode
+                          ? `Real-World Sunset Axis · ${solarReadout.elevation} Solar Elevation`
+                          : activeInsideView.specs}
                       </p>
                     </div>
                     <button
@@ -925,11 +1035,29 @@ export function DaylightStage({
                     </button>
                   </div>
                   <p className="mt-2.5 text-sm leading-relaxed text-[#EAE4D8]">
-                    {activeInsideView.description}
+                    {terraceHorizonMode
+                      ? `Looking directly outward from ${activeInsideView.label.toLowerCase()} level along ${selectedUnit.name}'s ${selectedUnit.azimuthDeg}° lagoon sunset sightline.`
+                      : activeInsideView.description}
                   </p>
-                  <p className="mt-2 text-xs text-[#B8B2A6]">
-                    Drag to look around the room or pick another interior room above.
-                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setTerraceHorizonMode((prev) => !prev)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        terraceHorizonMode
+                          ? "bg-[#E09338] text-[#16171A]"
+                          : "border border-[#E09338]/55 bg-[#E09338]/15 text-[#F6BA6F] hover:bg-[#E09338]/25"
+                      }`}
+                    >
+                      <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {terraceHorizonMode ? "Back Inside Room" : "View from Terrace"}
+                      </span>
+                    </button>
+                    <span className="text-xs text-[#B8B2A6]">
+                      Drag to look around or switch rooms above.
+                    </span>
+                  </div>
                 </div>
               ) : activeHotspot ? (
                 <div className="rounded-xl border border-[#E09338]/40 bg-[#16171A]/88 p-4 backdrop-blur-md sm:p-5">
@@ -959,18 +1087,23 @@ export function DaylightStage({
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-white/14 bg-[#16171A]/82 p-4 backdrop-blur-md sm:p-5">
+                <div className="liquid-glass-card rounded-xl p-4 sm:p-5">
                   <p className="font-mono-tabular mb-1.5 text-xs text-[var(--sun-amber-bright)]">
-                    {activeVillaMedia.name} · {activeVillaMedia.facingLabel} ·{" "}
-                    {activeVillaMedia.sizeLabel}
+                    {masterplanMode
+                      ? "West Peninsula Enclave · Plots I – IV Side-by-Side"
+                      : `${activeVillaMedia.name} · ${activeVillaMedia.facingLabel} · ${activeVillaMedia.sizeLabel}`}
                   </p>
                   <HeadingTag className="font-display text-2xl leading-[1.08] tracking-[-0.02em] sm:text-4xl lg:text-[2.85rem]">
-                    {activeChapterIndex === 0
-                      ? `${selectedUnit.name} · ${villaConfig.architecturalSubtitle}`
-                      : activeChapter.title}
+                    {masterplanMode
+                      ? "Four Waterfront Plots Along Sunset Water"
+                      : activeChapterIndex === 0
+                        ? `${selectedUnit.name} · ${villaConfig.architecturalSubtitle}`
+                        : activeChapter.title}
                   </HeadingTag>
                   <p className="mt-2 max-w-lg text-xs leading-relaxed text-[#EAE4D8]/92 sm:mt-3 sm:text-sm">
-                    {activeChapter.detail}
+                    {masterplanMode
+                      ? "Click any floating Plot I–IV badge above to fly directly along the peninsula seawall onto that residence."
+                      : activeChapter.detail}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-2.5">
                     <button
@@ -1011,21 +1144,46 @@ export function DaylightStage({
 
             {/* Right Interactive Workbench Panel (shown in 3D View only) */}
             {viewMode === "3d" && (
-              <div className="pointer-events-auto w-full max-w-md rounded-xl border border-white/15 bg-[#16171A]/85 p-3.5 text-[#F4F0E8] backdrop-blur-md sm:p-4">
+              <div className="liquid-glass-card pointer-events-auto w-full max-w-md rounded-xl border border-white/14 bg-[#121317]/82 p-3.5 text-[#F4F0E8] shadow-2xl sm:p-4">
                 <div className="flex items-center justify-between gap-3">
                   <label
                     htmlFor="solar-time-slider"
-                    className="flex items-center gap-2 text-xs font-medium text-[#EAE4D8]"
+                    className="flex items-center gap-2 text-xs font-medium text-[#F4F0E8]"
                   >
                     <Sun
                       className="h-3.5 w-3.5 text-[var(--sun-amber-bright)]"
                       aria-hidden="true"
                     />
-                    <span>Daylight Angle</span>
+                    <span>Daylight &amp; Atmosphere</span>
                   </label>
                   <span className="font-mono-tabular text-xs text-[var(--sun-amber-bright)]">
                     {solarReadout.clock} · {solarReadout.elevation}
                   </span>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Coastal lighting mood presets"
+                  className="mt-2.5 grid grid-cols-4 gap-1 rounded-full border border-white/15 bg-black/45 p-0.5"
+                >
+                  {LIGHT_MOODS.map((mood) => {
+                    const active = Math.abs(solarHour - mood.hour) < 0.35;
+                    return (
+                      <button
+                        key={mood.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSolarOverride(mood.hour)}
+                        className={`rounded-full px-2 py-1 text-[11px] font-medium ${
+                          active
+                            ? "bg-[#E09338] text-[#16171A] shadow-sm"
+                            : "text-[#F4F0E8]/90 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        {mood.label}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <input
@@ -1045,31 +1203,36 @@ export function DaylightStage({
                     type="button"
                     aria-pressed={cutaway}
                     onClick={() => setCutawayOverride(!cutaway)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${cutaway
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors ${cutaway
                         ? "border-[#E09338] bg-[#E09338]/20 text-[#F4F0E8]"
                         : "border-white/20 text-[#EAE4D8] hover:border-white/40"
                       }`}
                   >
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{cutaway ? "Close Roof" : "Roof Cutaway"}</span>
+                    <span>{cutaway ? "Close Roof" : "Cutaway"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setScanTriggerId((n) => n + 1)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/35 bg-cyan-400/10 px-2.5 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300 hover:bg-cyan-400/20"
+                  >
+                    <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Scan Model</span>
                   </button>
 
                   <button
                     type="button"
                     aria-pressed={showAllPins}
                     onClick={() => setShowAllPins((prev) => !prev)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${showAllPins
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors ${showAllPins
                         ? "border-[#E09338] bg-[#E09338]/20 text-[#F4F0E8]"
                         : "border-white/20 text-[#EAE4D8] hover:border-white/40"
                       }`}
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{showAllPins ? "All Pins Visible" : "Pins: Auto Near"}</span>
+                    <span>{showAllPins ? "All Pins" : "Pins Auto"}</span>
                   </button>
-
-                  <span className="font-mono-tabular text-xs text-[#B8B2A6]">
-                    {selectedUnit.name} · {selectedUnit.orientation.split("·")[0]}
-                  </span>
                 </div>
               </div>
             )}
@@ -1082,6 +1245,9 @@ export function DaylightStage({
           villa={activeVillaMedia}
           initialTabId={activeVideoId}
           onSelectTab={setActiveVideoId}
+          onSelectUnit={handleSelectResidence}
+          wallFinishId={wallFinishId}
+          timberFinishId={timberFinishId}
           onClose={() => setInspectOpen(false)}
         />
       )}

@@ -2,9 +2,22 @@ import {
   buildPalmCluster,
   createAngledBox,
   createAutoBox,
-  createBeveledBox,
+  createBedEnsemble,
+  createCantileverStairRun,
+  createCoastalHeadlands,
+  createCoffeeTable,
   createCurvedCylinder,
-  createSubdividedBox,
+  createDaybedLounger,
+  createDiningEnsemble,
+  createGlassBalustrade,
+  createInfinityPoolEnsemble,
+  createKitchenEnsemble,
+  createLoungeChair,
+  createSmoothRoundedBox,
+  createSofaAssembly,
+  createTimberRafters,
+  createWindowAssembly,
+  createWovenRug,
 } from "./common.mjs";
 
 /**
@@ -19,80 +32,145 @@ export function buildVilla3Spec() {
     [0.0, 3.3, -4.6, 12.6, 5.8, 0.42],
     [-6.25, 3.4, -0.9, 0.44, 6.2, 7.6],
     [6.25, 3.4, -0.9, 0.44, 6.2, 7.6],
-    [-1.2, 3.45, -2.55, 9.6, 0.28, 3.8], // Recessed mezzanine loft slab
-    [0.0, 6.55, -0.5, 14.0, 0.34, 9.4], // Sloped vaulted roof
+    [-1.2, 3.45, -2.55, 9.6, 0.28, 3.8],
+    [0.0, 6.55, -0.5, 14.0, 0.34, 9.4],
   ];
 
   const warmLights = [
-    [-0.4, 3.2, 0.4, 4.5, 0.22], // Double-height living below bridge
-    [-4.1, 2.5, -0.4, 3.6, 0.2], // Dining gallery bar
-    [4.1, 2.2, -1.6, 3.2, 0.2], // Open-riser stair wall
-    [-2.5, 4.7, -2.5, 3.8, 0.22], // Mezzanine study & bedroom loft
+    [-0.4, 3.2, 0.4, 4.5, 0.22],
+    [-4.1, 2.5, -0.4, 3.6, 0.2],
+    [4.1, 2.2, -1.6, 3.2, 0.2],
+    [-2.5, 4.7, -2.5, 3.8, 0.22],
   ];
 
-  const { trunks, canopy } = buildPalmCluster(
+  const { trunks, canopy, planterRocks } = buildPalmCluster(
     [
-      { x: -7.5, z: 3.1, height: 5.4, tiltX: 0.65, tiltZ: 0.45 },
-      { x: 7.4, z: 2.5, height: 4.9, tiltX: -0.7, tiltZ: 0.35 },
-      { x: -7.9, z: -2.2, height: 4.1, tiltX: -0.4, tiltZ: -0.2 },
+      { x: -9.0, z: 2.8, height: 5.4, tiltX: 0.65, tiltZ: 0.45 },
+      { x: -9.1, z: -1.6, height: 6.1, tiltX: 0.48, tiltZ: -0.35 },
+      { x: 9.2, z: 1.9, height: 5.7, tiltX: -0.6, tiltZ: 0.35 },
+      { x: 9.2, z: -2.1, height: 5.9, tiltX: -0.42, tiltZ: -0.35 },
+      { x: -8.9, z: 6.0, height: 4.8, tiltX: 0.4, tiltZ: 0.52 },
     ],
     [
-      [-6.3, 0.28, 3.6],
-      [6.3, 0.28, 3.6],
-      [-5.6, 0.25, -5.2],
-      [5.5, 0.25, -5.2],
+      [-6.8, 0.14, 4.3],
+      [6.8, 0.14, 4.3],
+      [-6.8, 0.14, 0.8],
+      [6.8, 0.14, 0.8],
     ],
   );
 
-  // Extended teak jetty pier cantilevering out into the lagoon (Z = +2.4..+8.4!)
-  const teakParts = [];
-  for (let i = 0; i < 16; i++) {
-    teakParts.push(createBeveledBox(-0.1, 0.14, 2.2 + i * 0.4, 3.2, 0.08, 0.34, 0.01));
-  }
-  // West poolside sun deck beside pier
-  for (let i = 0; i < 8; i++) {
-    teakParts.push(createBeveledBox(-5.6 + i * 0.48, 0.14, 3.5, 0.42, 0.08, 2.5, 0.01));
-  }
-  // Acoustic cedar ceiling beams angled along mono-pitch roof underside (-0.16 rad pitch ascending toward +Z!)
-  for (let i = 0; i < 11; i++) {
-    teakParts.push(createAngledBox(-5.6 + i * 1.12, 6.22, -0.6, 0.14, 0.18, 9.2, -0.16, 0));
-  }
-  // Tall acoustic oak wall ribs behind soaring living room & library bookshelves
-  for (let i = 0; i < 16; i++) {
-    teakParts.push(createAutoBox(-5.6 + i * 0.34, 2.9, -4.25, 0.09, 5.2, 0.12, 1.4));
-  }
-  // Mezzanine cantilevered desk & bookshelf credenza overlooking lagoon
-  teakParts.push(createBeveledBox(-1.4, 4.15, -1.05, 2.8, 0.09, 0.85, 0.02));
-  // Open-riser teak treads matching steel stringer
-  for (let s = 0; s < 12; s++) {
-    teakParts.push(createBeveledBox(4.3, 0.42 + s * 0.26, 0.85 - s * 0.32, 1.38, 0.1, 0.32, 0.015));
-  }
-  // Dining chairs along X = -4.0 bar (-4.4..-3.2, Z = -0.3)
-  for (const [cx, cz, dir] of [
-    [-4.5, 0.25, 1],
-    [-3.7, 0.25, 1],
-    [-2.9, 0.25, 1],
-    [-4.5, -0.95, -1],
-    [-3.7, -0.95, -1],
-    [-2.9, -0.95, -1],
-  ]) {
-    teakParts.push(createBeveledBox(cx, 0.46, cz, 0.42, 0.06, 0.42, 0.015));
-    teakParts.push(createBeveledBox(cx, 0.72, cz + dir * 0.19, 0.42, 0.44, 0.06, 0.015));
-  }
+  // Extended lagoon apron flanking the central 5.5 m wooden pier jetty
+  const poolKit = createInfinityPoolEnsemble({
+    plinthX: 0,
+    plinthZ: 2.9,
+    plinthW: 18.8,
+    plinthD: 15.6,
+    poolX: 0,
+    poolZ: 5.45,
+    poolW: 11.4,
+    poolD: 4.6,
+    waterY: 0.11,
+  });
 
-  const stairParts = [];
-  // Stone base anchor plinths for open-riser loft stair
-  stairParts.push(createBeveledBox(4.3, 0.18, 0.9, 1.48, 0.14, 0.65, 0.02));
+  // Double-height Vaulted Living Lounge beneath mezzanine study bridge
+  const mainSofa = createSofaAssembly({
+    cx: -0.3,
+    cy: 0.22,
+    cz: -1.65,
+    length: 3.3,
+    depth: 0.98,
+    facingAngle: 0,
+    seats: 3,
+  });
+  const coffee = createCoffeeTable({ cx: -0.3, cy: 0.22, cz: -0.45, w: 1.55, d: 0.88, h: 0.36 });
+  const loungeChair = createLoungeChair({ cx: 1.85, cy: 0.22, cz: -0.75, rotY: -Math.PI * 0.65 });
 
-  const emissiveParts = [
-    createAutoBox(-3.7, 2.38, -0.35, 2.2, 0.04, 0.06, 1.0), // Long dining linear light
-    createAutoBox(-1.2, 3.36, -0.78, 8.6, 0.03, 0.05, 1.0), // Under-mezzanine warm cove strip
-    createCurvedCylinder(-4.5, 3.88, -3.7, 0.12, 0.09, 0.32, 0, 0, 2, 10),
-    createCurvedCylinder(-2.4, 3.88, -3.7, 0.12, 0.09, 0.32, 0, 0, 2, 10),
-  ];
+  // Colonnade Long-Table Dining & Monolith Kitchen (camera [-1.25, 1.85, 1.5] -> [-3.9, 1.1, -1.0])
+  const kitchen = createKitchenEnsemble({
+    islandX: -3.9,
+    islandY: 0.22,
+    islandZ: -2.4,
+    islandW: 2.6,
+    islandD: 0.95,
+    wallX: -3.9,
+    wallZ: -4.25,
+    wallW: 3.2,
+    wallH: 3.1,
+    stoolSideZ: 0.72,
+    stoolCount: 3,
+  });
+  const dining = createDiningEnsemble({
+    cx: -3.85,
+    cy: 0.22,
+    cz: -0.65,
+    length: 2.45,
+    width: 1.0,
+    seatsPerSide: 3,
+    axis: "z",
+    ceilingY: 3.45,
+  });
+
+  // Mezzanine Loft Suite ([ -1.1, 4.65, -1.25 ] -> [ -3.7, 3.95, -2.95 ])
+  const bedSuite = createBedEnsemble({
+    cx: -3.65,
+    cy: 3.58,
+    cz: -2.95,
+    rotY: 0,
+  });
+
+  // Pier Twin Daybed Loungers reaching straight out into lagoon ([0, 0.4, 6.2])
+  const pierLoungerL = createDaybedLounger({ cx: -0.82, cy: 0.24, cz: 6.45, rotY: 0 });
+  const pierLoungerR = createDaybedLounger({ cx: 0.82, cy: 0.24, cz: 6.45, rotY: 0 });
+
+  // Open-Riser Blackened Steel & Oiled Teak Floating Stair ([4.3, 2.2, -1.1])
+  const stairs = createCantileverStairRun({
+    x: 4.3,
+    yStart: 0.42,
+    zStart: 0.75,
+    dx: 0,
+    dz: -0.34,
+    count: 12,
+    rise: 0.28,
+    treadW: 1.38,
+    treadD: 0.34,
+    treadThick: 0.065,
+    stringerX: 4.3,
+  });
+
+  // Monumental Mezzanine Clerestory & Flanking Colonade Windows (central portal x=-1.1..1.2 OPEN for entry!)
+  const mezzanineClerestory = createWindowAssembly({
+    cx: 0.05,
+    cy: 4.85,
+    cz: 2.42,
+    width: 2.55,
+    height: 2.45,
+    axis: "z",
+    mullions: 1,
+  });
+  const leftFacadeGlass = createWindowAssembly({
+    cx: -3.75,
+    cy: 3.1,
+    cz: 2.42,
+    width: 4.3,
+    height: 5.5,
+    axis: "z",
+    mullions: 2,
+  });
+  const rightFacadeGlass = createWindowAssembly({
+    cx: 3.85,
+    cy: 3.1,
+    cz: 2.42,
+    width: 4.3,
+    height: 5.5,
+    axis: "z",
+    mullions: 2,
+  });
+
+  const mezzRail = createGlassBalustrade(-5.6, -0.68, 3.55, -0.68, 3.58, 1.0);
+  const pierTipRail = createGlassBalustrade(-1.55, 8.2, 1.55, 8.2, 0.24, 0.92);
 
   return {
-    sceneName: "Villa3VaultedPierMezzanine",
+    sceneName: "MarenVilla3",
     occluders,
     warmLights,
     nodes: [
@@ -100,153 +178,171 @@ export function buildVilla3Spec() {
         name: "SiteGround",
         material: "ground",
         parts: [
-          createAutoBox(0, -0.35, -1.2, 18.0, 0.7, 12.8, 1.8),
-          createBeveledBox(0, 0.06, -0.9, 13.4, 0.12, 9.6, 0.03),
-          createAutoBox(0, -0.25, 5.1, 18.2, 0.9, 0.38, 1.8),
+          ...poolKit.siteParts,
+          createSmoothRoundedBox(0, -0.06, -3.1, 18.8, 0.34, 8.2, 0.02, 1),
+        ],
+      },
+      {
+        name: "BasaltTrim",
+        material: "charcoal",
+        parts: [
+          ...poolKit.basaltParts,
+          ...planterRocks,
+          // Pier underwater support pilings
+          createCurvedCylinder(-1.3, -0.5, 4.8, 0.13, 0.13, 0.72, 0, 0, 2, 10),
+          createCurvedCylinder(1.3, -0.5, 4.8, 0.13, 0.13, 0.72, 0, 0, 2, 10),
+          createCurvedCylinder(-1.3, -0.5, 7.9, 0.13, 0.13, 0.72, 0, 0, 2, 10),
+          createCurvedCylinder(1.3, -0.5, 7.9, 0.13, 0.13, 0.72, 0, 0, 2, 10),
         ],
       },
       {
         name: "LagoonPool",
         material: "water",
-        aoOptions: { skipAO: true },
-        parts: [
-          // Deep wrap lagoon water right around the protruding jetty pier!
-          createSubdividedBox(-3.6, 0.04, 3.7, 4.4, 0.1, 2.6, 10, 1, 8),
-          createSubdividedBox(3.6, 0.04, 3.7, 4.4, 0.1, 2.6, 10, 1, 8),
-          createSubdividedBox(0, -0.44, 15.0, 130, 0.16, 104, 24, 1, 24),
-        ],
+        aoOptions: { aoStrength: 0.22 },
+        parts: [...poolKit.waterParts],
       },
       {
         name: "DistantHeadland",
         material: "ground",
-        aoOptions: { aoStrength: 0.2 },
-        parts: [
-          createBeveledBox(-25, -0.2, -26, 35, 0.9, 14, 0.12),
-          createBeveledBox(27, -0.15, -31, 32, 1.1, 15, 0.15),
-        ],
+        aoOptions: { skipAO: true },
+        parts: createCoastalHeadlands(),
       },
-      { name: "TeakCladding", material: "teak", parts: teakParts },
       {
         name: "ExteriorWalls",
         material: "limestone",
         parts: [
-          createAutoBox(0, 2.95, -4.6, 12.6, 5.7, 0.42, 0.9), // Rear tapered height spine
-          createAutoBox(-6.25, 3.45, -0.9, 0.44, 6.7, 7.6, 0.9),
-          createAutoBox(6.25, 3.45, -0.9, 0.44, 6.7, 7.6, 0.9),
-          // Overhanging Mezzanine Bridge Slab overlooking living pavilion below
-          createAutoBox(-1.2, 3.45, -2.55, 9.6, 0.28, 3.8, 1.0),
-          // East wing stair spine pier
-          createAutoBox(3.45, 3.3, -1.6, 0.32, 6.2, 4.8, 0.9),
-          // Front high sculptural spandrel clerestory wall on East top edge
-          createAutoBox(4.0, 6.3, 2.45, 4.3, 0.9, 0.36, 0.9),
+          createAutoBox(0.0, 3.25, -4.6, 12.7, 5.8, 0.44, 1.0),
+          createAutoBox(-6.25, 3.4, -0.9, 0.44, 6.2, 7.6, 1.0),
+          createAutoBox(6.25, 3.4, -0.9, 0.44, 6.2, 7.6, 1.0),
+          // Mezzanine bridge slab & spandrel
+          createSmoothRoundedBox(-1.1, 3.46, -2.55, 9.6, 0.28, 3.8, 0.025, 1),
+          createAutoBox(0.0, 3.48, 2.42, 2.65, 0.34, 0.34, 1.0),
+          createSmoothRoundedBox(0.0, 0.14, -1.0, 12.1, 0.2, 7.0, 0.02, 1),
         ],
       },
       {
-        name: "StructuralFrames",
-        material: "charcoal",
+        name: "TeakCladding",
+        material: "teak",
         parts: [
-          // Tall double-height steel mullions rising to sloped ceiling! (Open pivot portal X = -1.2..+1.3 at Z = 2.48!)
-          createAutoBox(-5.8, 3.1, 2.48, 0.1, 6.1, 0.14, 1.5),
-          createAutoBox(-3.5, 3.1, 2.48, 0.1, 6.1, 0.14, 1.5),
-          createAutoBox(-1.25, 3.1, 2.48, 0.12, 6.1, 0.18, 1.5), // Portal left jamb
-          createAutoBox(1.35, 3.1, 2.48, 0.12, 6.1, 0.18, 1.5), // Portal right jamb
-          createAutoBox(3.75, 3.1, 2.48, 0.1, 6.1, 0.14, 1.5),
-          createAutoBox(5.95, 3.1, 2.48, 0.1, 6.1, 0.14, 1.5),
-          // Pier underwater/quay steel pilings
-          createCurvedCylinder(-1.45, -0.5, 8.2, 0.1, 0.1, 0.7, 0, 0, 2, 10),
-          createCurvedCylinder(1.25, -0.5, 8.2, 0.1, 0.1, 0.7, 0, 0, 2, 10),
-          // Mezzanine bridge glass-top slim rail + stanchion posts
-          createAutoBox(-1.2, 4.5, -0.68, 9.4, 0.05, 0.06, 2.0),
-          createAutoBox(-5.85, 4.0, -0.68, 0.05, 0.95, 0.05, 1.2),
-          createAutoBox(-3.5, 4.0, -0.68, 0.05, 0.95, 0.05, 1.2),
-          createAutoBox(-1.2, 4.0, -0.68, 0.05, 0.95, 0.05, 1.2),
-          createAutoBox(1.1, 4.0, -0.68, 0.05, 0.95, 0.05, 1.2),
-          createAutoBox(3.45, 4.0, -0.68, 0.05, 0.95, 0.05, 1.2),
-          // Diagonal steel stringer spine beneath open-riser loft stairs!
-          createAngledBox(4.3, 1.85, -1.1, 0.12, 0.22, 4.8, 0.68, 0),
+          // Signature 5.5 m Projecting Marine Teak Pier Jetty over Lagoon
+          createSmoothRoundedBox(0.0, 0.2, 5.35, 3.2, 0.11, 5.85, 0.02, 2),
+          // Pier board plank joints visual rhythm along sides
+          ...createTimberRafters({ cx: 0.0, cy: 0.265, cz: 5.35, span: 5.6, count: 16, axis: "z", w: 0.04, h: 0.02, length: 3.16 }),
+          ...pierLoungerL.wood,
+          ...pierLoungerR.wood,
         ],
       },
       {
-        name: "GlassWindows",
-        material: "glass",
-        aoOptions: { skipAO: true },
+        name: "InteriorCabinetry",
+        material: "teak",
         parts: [
-          // Tall soaring facade glazing flanking open jetty-axis pivot doorway (X = -1.25..+1.35)
-          createSubdividedBox(-3.55, 3.1, 2.46, 4.45, 5.8, 0.05, 3, 3, 1),
-          createSubdividedBox(3.65, 3.1, 2.46, 4.45, 5.8, 0.05, 3, 3, 1),
-          // Mezzanine glass balustrade
-          createSubdividedBox(-1.2, 4.02, -0.7, 9.4, 0.92, 0.04, 4, 1, 1),
+          // Tall double-height acoustic wall louvers along East stair flank & mezzanine library desk
+          ...createTimberRafters({ cx: 5.82, cy: 3.1, cz: -1.4, span: 4.8, count: 16, axis: "z", w: 0.06, h: 5.2, length: 0.16 }),
+          createSmoothRoundedBox(1.85, 4.35, -2.25, 1.9, 0.08, 0.78, 0.02, 1),
+          ...kitchen.wood,
+          ...dining.wood,
+          ...loungeChair.wood,
+          ...bedSuite.wood,
         ],
       },
-      {
-        name: "UpperWindow",
-        material: "glass",
-        aoOptions: { skipAO: true },
-        parts: [createSubdividedBox(0.05, 4.85, 2.46, 2.55, 2.45, 0.05, 2, 2, 1)],
-      },
-      {
-        name: "UpperWindowFrame",
-        material: "bronze",
-        parts: [
-          createBeveledBox(0.05, 6.08, 2.5, 2.65, 0.09, 0.28, 0.015),
-          createBeveledBox(0.05, 3.62, 2.5, 2.65, 0.09, 0.28, 0.015),
-        ],
-      },
-      { name: "TravertineStairs", material: "travertine", parts: stairParts },
       {
         name: "InteriorRooms",
         material: "travertine",
         parts: [
-          createAutoBox(0, 0.18, -1.0, 12.1, 0.12, 6.8, 0.85),
-          // Elongated dining table & cantilevered stone slab island bar
-          createBeveledBox(-3.7, 0.74, -0.35, 2.6, 0.1, 1.05, 0.025),
-          createBeveledBox(-4.3, 0.65, -2.55, 2.7, 0.88, 0.96, 0.03),
-          // Sculptural low travertine pedestal coffee table in living loft
-          createBeveledBox(0.0, 0.38, 0.45, 1.55, 0.12, 1.15, 0.025),
-          createBeveledBox(0.0, 0.26, 0.45, 0.72, 0.14, 0.65, 0.02),
-          // Mezzanine bedside stone pedestals
-          createBeveledBox(-5.2, 3.74, -3.55, 0.48, 0.36, 0.48, 0.02),
-          createBeveledBox(-2.2, 3.74, -3.55, 0.48, 0.36, 0.48, 0.02),
+          createAutoBox(-1.1, 3.55, -2.55, 9.4, 0.1, 3.6, 1.0),
+          ...coffee.stone,
+          ...kitchen.stone,
+          ...dining.stone,
+          ...bedSuite.stone,
         ],
+      },
+      {
+        name: "TravertineStairs",
+        material: "travertine",
+        parts: [...stairs.treads, ...poolKit.stairParts],
       },
       {
         name: "InteriorRugs",
         material: "rug",
         parts: [
-          createBeveledBox(0.0, 0.25, -0.1, 4.2, 0.03, 3.4, 0.01),
-          createBeveledBox(-3.7, 3.6, -2.6, 4.0, 0.03, 3.0, 0.01),
+          createWovenRug(-0.2, 0.245, -0.95, 4.0, 3.3),
+          createWovenRug(-3.65, 3.605, -2.95, 3.4, 3.1),
         ],
       },
       {
         name: "InteriorFurnishings",
         material: "upholstery",
         parts: [
-          // Curved paired modular sofas facing out across the extended lagoon pier!
-          createBeveledBox(0.0, 0.48, -1.1, 3.4, 0.32, 1.05, 0.04),
-          createBeveledBox(0.0, 0.78, -1.52, 3.3, 0.38, 0.22, 0.04),
-          createBeveledBox(-1.45, 0.46, 0.6, 0.85, 0.28, 0.88, 0.04),
-          createBeveledBox(1.45, 0.46, 0.6, 0.85, 0.28, 0.88, 0.04),
-          // Mezzanine sheltered platform bed tucked along west loft
-          createBeveledBox(-3.7, 3.74, -2.95, 2.25, 0.26, 2.1, 0.03),
-          createBeveledBox(-3.7, 3.94, -2.9, 2.15, 0.18, 2.0, 0.04),
-          // Wide sunken pier daybeds out over the lagoon (Z = +6.8!)
-          createBeveledBox(-0.65, 0.3, 7.15, 0.9, 0.2, 2.05, 0.03),
-          createBeveledBox(0.45, 0.3, 7.15, 0.9, 0.2, 2.05, 0.03),
+          ...mainSofa.upholstery,
+          ...loungeChair.upholstery,
+          ...kitchen.upholstery,
+          ...dining.upholstery,
+          ...bedSuite.upholstery,
+          ...pierLoungerL.upholstery,
+          ...pierLoungerR.upholstery,
         ],
       },
-      { name: "WarmEmissive", material: "emissive", aoOptions: { skipAO: true }, parts: emissiveParts },
+      {
+        name: "UpperWindowFrame",
+        material: "bronze",
+        parts: [...mezzanineClerestory.frames],
+      },
+      {
+        name: "UpperWindow",
+        material: "glass",
+        parts: [...mezzanineClerestory.glass],
+      },
+      {
+        name: "StructuralFrames",
+        material: "bronze",
+        parts: [
+          ...leftFacadeGlass.frames,
+          ...rightFacadeGlass.frames,
+          ...mezzRail.frames,
+          ...pierTipRail.frames,
+          ...stairs.frames,
+          ...poolKit.frameParts,
+          ...mainSofa.frames,
+          ...coffee.frames,
+          ...kitchen.frames,
+          ...dining.frames,
+        ],
+      },
+      {
+        name: "GlassWindows",
+        material: "glass",
+        parts: [
+          ...leftFacadeGlass.glass,
+          ...rightFacadeGlass.glass,
+          ...mezzRail.glass,
+          ...pierTipRail.glass,
+        ],
+      },
+      {
+        name: "WarmEmissive",
+        material: "emissive",
+        aoOptions: { skipAO: true },
+        parts: [
+          ...stairs.emissive,
+          ...dining.emissive,
+          ...bedSuite.emissive,
+          ...poolKit.emissiveParts,
+          createAutoBox(-1.1, 3.38, -0.75, 8.8, 0.03, 0.06, 0.8),
+        ],
+      },
       {
         name: "Roof",
         material: "limestone",
         parts: [
-          // Vaulted upward-tilted mono-pitch cantilevered roof canopy!
           createAngledBox(0, 6.45, -0.5, 14.2, 0.32, 9.6, -0.16, 0),
           createAngledBox(0, 6.62, -0.5, 14.28, 0.08, 9.66, -0.16, 0),
+          createAngledBox(-4.2, 6.26, -0.5, 0.14, 0.16, 9.2, -0.16, 0),
+          createAngledBox(0, 6.26, -0.5, 0.14, 0.16, 9.2, -0.16, 0),
+          createAngledBox(4.2, 6.26, -0.5, 0.14, 0.16, 9.2, -0.16, 0),
         ],
       },
       { name: "PalmTrunks", material: "teak", parts: trunks },
-      { name: "CoastalLandscape", material: "foliage", parts: canopy },
+      { name: "CoastalLandscape", material: "foliage", aoOptions: { aoStrength: 0.3 }, parts: canopy },
     ],
   };
 }
-

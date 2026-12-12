@@ -6,6 +6,7 @@ import { MaterialsBand } from "@/components/sections/MaterialsBand";
 import { StoryManifestoSection } from "@/components/sections/StoryManifestoSection";
 import { RoomsWalkthrough } from "@/components/sections/RoomsWalkthrough";
 import { NeighbourhoodHighlights } from "@/components/sections/NeighbourhoodHighlights";
+import { EngineeringJournalSection } from "@/components/sections/EngineeringJournalSection";
 import { ResidencesTable } from "@/components/sections/ResidencesTable";
 import { BookingSection } from "@/components/sections/BookingSection";
 import { Footer } from "@/components/Footer";
@@ -53,6 +54,7 @@ export default function HomePage() {
         <StoryManifestoSection />
         <RoomsWalkthrough />
         <NeighbourhoodHighlights />
+        <EngineeringJournalSection />
         <ResidencesTable
           selectedUnitId={selectedUnitId}
           wallFinishId={wallFinishId}

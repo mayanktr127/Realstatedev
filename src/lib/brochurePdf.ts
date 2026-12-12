@@ -1,8 +1,11 @@
 import {
+  CONSTRUCTION_TRACKER,
+  DEVELOPER_TRACK_RECORD,
   formatGuidePrice,
   getVillaArchitectureConfig,
   ROOM_WALKTHROUGH,
   TIMBER_FINISHES,
+  VILLA_FLOOR_PLANS,
   WALL_FINISHES,
   type CurrencyCode,
   type VillaUnit,
@@ -68,9 +71,12 @@ export function downloadVillaBrochurePdf(options: {
   currency: CurrencyCode;
   wallFinishId: string;
   timberFinishId: string;
+  vipMode?: boolean;
 }) {
-  const { unit, currency, wallFinishId, timberFinishId } = options;
+  const { unit, currency, wallFinishId, timberFinishId, vipMode = false } = options;
   const arch = getVillaArchitectureConfig(unit.id);
+  const floorPlan = VILLA_FLOOR_PLANS[unit.id] ?? VILLA_FLOOR_PLANS["villa-4"];
+  const buildStatus = CONSTRUCTION_TRACKER[unit.id] ?? CONSTRUCTION_TRACKER["villa-4"];
   const wall =
     WALL_FINISHES.find((w) => w.id === wallFinishId) ?? WALL_FINISHES[0];
   const timber =
@@ -115,10 +121,10 @@ export function downloadVillaBrochurePdf(options: {
   const specs: Array<[string, string]> = [
     ["Residence & Orientation", `${unit.name} (${unit.orientation})`],
     ["Availability & Guide Price", guidePrice],
-    ["Plot / Built Area", `${unit.plotSqm} m2 Plot / ${unit.builtSqm} m2 Built`],
+    ["Plot / Built Area", `${unit.plotSqm} m2 Plot / ${unit.builtSqm} m2 Built (${floorPlan.groundTotalSqm}m2 Ground + ${floorPlan.upperTotalSqm}m2 Upper)`],
     ["Waterfront & Suites", `${unit.frontageM} m Lagoon Frontage | ${unit.bedrooms} Suites`],
     ["Selected Exterior Envelope", `${wall.name} + ${timber.name}`],
-    ["Target Handover", unit.handoverQuarter],
+    ["Build Progress & Handover", `${buildStatus.overallPercent}% Complete | ${unit.handoverQuarter}`],
   ];
 
   specs.forEach(([label, value], i) => {
@@ -183,15 +189,28 @@ export function downloadVillaBrochurePdf(options: {
     ops.push(buildTextOps(42, y - 14, 8.5, room.daylightNote));
   });
 
-  // Architectural Hotspots summary
+  // Measured rooms summary from floorplan spec + Architectural Hotspots
   ops.push("0.086 0.090 0.102 rg");
-  ops.push(buildTextOps(42, 140, 11, "STRUCTURAL DETAILS & DIMENSIONS", true));
-  ops.push("0.82 0.80 0.76 RG 0.8 w 42 133 m 553 133 l S");
-  arch.hotspots.slice(0, 4).forEach((spot, i) => {
-    const y = 116 - i * 16;
+  ops.push(
+    buildTextOps(
+      42,
+      148,
+      11,
+      vipMode ? "VIP PRIVATE DOSSIER: ESCROW, MILESTONES & DETAILS" : "STRUCTURAL DETAILS & DIMENSIONS",
+      true,
+    ),
+  );
+  ops.push("0.82 0.80 0.76 RG 0.8 w 42 141 m 553 141 l S");
+  arch.hotspots.slice(0, 3).forEach((spot, i) => {
+    const y = 124 - i * 16;
     ops.push("0.086 0.090 0.102 rg");
     ops.push(buildTextOps(42, y, 8.5, `${spot.label}: ${spot.dimensions} (${spot.material})`));
   });
+  if (vipMode) {
+    ops.push("0.722 0.420 0.106 rg");
+    ops.push(buildTextOps(42, 74, 8.5, `Escrow: ${DEVELOPER_TRACK_RECORD.escrowStatus}`, true));
+    ops.push(buildTextOps(42, 58, 8.5, `Live Status: ${buildStatus.lastDispatch}`));
+  }
 
   // Footer
   ops.push("0.45 0.44 0.42 rg");
@@ -200,7 +219,9 @@ export function downloadVillaBrochurePdf(options: {
       42,
       36,
       8,
-      "MAREN Lagoon Residences - Illustrative brochure generated dynamically for private viewing inquiries.",
+      vipMode
+        ? "MAREN Lagoon Residences - Confidential VIP Dossier (SHGC 0.24 Triple Low-E / C50 Marine Spec)."
+        : "MAREN Lagoon Residences - Illustrative brochure generated dynamically for private viewing inquiries.",
     ),
   );
 
@@ -211,7 +232,7 @@ export function downloadVillaBrochurePdf(options: {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `MAREN-${unit.name.replace(/\s+/g, "-")}-Brochure.pdf`;
+  anchor.download = `MAREN-${unit.name.replace(/\s+/g, "-")}${vipMode ? "-VIP-Dossier" : "-Brochure"}.pdf`;
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);

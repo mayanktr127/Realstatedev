@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Calendar,
   Check,
@@ -9,7 +9,11 @@ import {
   Download,
   ExternalLink,
   FileText,
+  KeyRound,
+  Lock,
   Send,
+  Unlock,
+  Video,
 } from "lucide-react";
 import {
   formatGuidePrice,
@@ -53,10 +57,25 @@ export function BookingSection({
   const [visitorEmail, setVisitorEmail] = useState("");
   const [visitorPhone, setVisitorPhone] = useState("");
   const [visitorNotes, setVisitorNotes] = useState("");
+  const [tourFormat, setTourFormat] = useState<"in-person" | "virtual">("in-person");
+  const [virtualPlatform, setVirtualPlatform] = useState<"Zoom" | "Google Meet" | "WhatsApp Video">("Zoom");
+  const [userTimezone, setUserTimezone] = useState("UTC");
+  const [vipPassInput, setVipPassInput] = useState("");
+  const [vipUnlocked, setVipUnlocked] = useState(false);
+  const [vipError, setVipError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [downloadedBrochure, setDownloadedBrochure] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz) setUserTimezone(tz);
+    } catch {
+      setUserTimezone("UTC");
+    }
+  }, []);
 
   const selectedUnit = useMemo(
     () => VILLA_UNITS.find((u) => u.id === selectedUnitId) ?? VILLA_UNITS[3],
@@ -78,10 +97,14 @@ export function BookingSection({
     const greeting = visitorName.trim()
       ? `Hello, my name is ${visitorName.trim()}.`
       : "Hello MAREN Residences team,";
+    const tourModeLabel =
+      tourFormat === "virtual"
+        ? `a 20-minute Live Virtual 3D Walkthrough via ${virtualPlatform} (Client Timezone: ${userTimezone})`
+        : "an In-Person Private Sunset Viewing";
     const intent =
       selectedUnit.status === "Available"
-        ? `I would like to schedule a private viewing for ${selectedUnit.name} (${selectedUnit.orientation}, ${formatGuidePrice(selectedUnit.priceUsd, currency)})`
-        : `I would like to register interest / waitlist information for ${selectedUnit.name} (currently ${selectedUnit.status})`;
+        ? `I would like to schedule ${tourModeLabel} for ${selectedUnit.name} (${selectedUnit.orientation}, ${formatGuidePrice(selectedUnit.priceUsd, currency)})`
+        : `I would like to schedule ${tourModeLabel} / waitlist inquiry for ${selectedUnit.name} (currently ${selectedUnit.status})`;
     const datePart = preferredDate ? `on ${preferredDate}` : "this weekend";
     const contactPart = visitorEmail.trim()
       ? ` Reply to ${visitorEmail.trim()}${visitorPhone.trim() ? ` / ${visitorPhone.trim()}` : ""}.`
@@ -91,6 +114,9 @@ export function BookingSection({
     visitorName,
     visitorEmail,
     visitorPhone,
+    tourFormat,
+    virtualPlatform,
+    userTimezone,
     selectedUnit,
     currency,
     preferredDate,
@@ -117,15 +143,27 @@ export function BookingSection({
     }
   };
 
-  const handleDownloadBrochure = () => {
+  const handleDownloadBrochure = (vipMode = false) => {
     downloadVillaBrochurePdf({
       unit: selectedUnit,
       currency,
       wallFinishId,
       timberFinishId,
+      vipMode,
     });
     setDownloadedBrochure(true);
     window.setTimeout(() => setDownloadedBrochure(false), 3000);
+  };
+
+  const handleUnlockVip = () => {
+    const cleaned = vipPassInput.trim().toUpperCase();
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vipPassInput.trim());
+    if (cleaned === "MAREN-VIP" || isValidEmail) {
+      setVipUnlocked(true);
+      setVipError(null);
+      return;
+    }
+    setVipError("Enter pass code MAREN-VIP or a valid broker/buyer email.");
   };
 
   const handleSubmitInquiry = (e: FormEvent<HTMLFormElement>) => {
@@ -145,6 +183,7 @@ export function BookingSection({
 
     const code = `MRN-${selectedUnit.id.replace("villa-", "V")}-${Math.floor(1000 + Math.random() * 9000)}`;
     setSubmittedRef(code);
+    setVipUnlocked(true);
   };
 
   return (
@@ -164,27 +203,54 @@ export function BookingSection({
             </p>
 
             {/* Instant Floor Plan & Brochure Download Card */}
-            <div className="mt-8 rounded-xl border border-[var(--hairline-dark)] bg-[var(--surface-secondary)] p-5">
-              <div className="flex items-start gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] text-[var(--sun-amber)]">
+            <div className="mt-8 rounded-2xl border border-[var(--hairline-dark)] bg-[var(--surface-secondary)] p-6 shadow-sm">
+              <div className="flex items-start gap-3.5">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] text-[var(--sun-amber)]">
                   <FileText className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                  <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
                     {selectedUnit.name} Architectural Dossier &amp; Floor Plan
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    Includes ground floor schematic, infinity pool layout,{" "}
-                    {activeWall.name} + {activeTimber.name} finishes, and{" "}
-                    {currency} pricing.
+                    Tailored specification package synced to your chosen villa and material palette.
                   </p>
                 </div>
               </div>
 
+              <dl className="mt-5 divide-y divide-[var(--hairline-dark)] border-y border-[var(--hairline-dark)] text-xs">
+                <div className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="text-[var(--ink-secondary)]">Orientation</dt>
+                  <dd className="font-mono-tabular font-medium text-[var(--ink-primary)]">
+                    {selectedUnit.orientation}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="text-[var(--ink-secondary)]">Dimensions</dt>
+                  <dd className="font-mono-tabular font-medium text-[var(--ink-primary)]">
+                    {selectedUnit.builtSqm} m² built · {selectedUnit.plotSqm} m² plot
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="text-[var(--ink-secondary)]">Chosen Envelope</dt>
+                  <dd className="text-right font-medium text-[var(--ink-primary)]">
+                    {activeWall.name} · {activeTimber.name}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="text-[var(--ink-secondary)]">Guide Price</dt>
+                  <dd className="font-mono-tabular font-semibold text-[var(--sun-amber)]">
+                    {selectedUnit.status === "Available"
+                      ? formatGuidePrice(selectedUnit.priceUsd, currency)
+                      : `${selectedUnit.status} (${formatGuidePrice(selectedUnit.priceUsd, currency, true)})`}
+                  </dd>
+                </div>
+              </dl>
+
               <button
                 type="button"
-                onClick={handleDownloadBrochure}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--ink-primary)]/25 bg-[var(--surface-elevated)] px-4 py-2.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] sm:text-sm"
+                onClick={() => handleDownloadBrochure(false)}
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--ink-primary)]/25 bg-[var(--surface-elevated)] px-4 py-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--sun-amber)] hover:text-[var(--sun-amber)] sm:text-sm"
               >
                 {downloadedBrochure ? (
                   <>
@@ -203,16 +269,160 @@ export function BookingSection({
                   </>
                 )}
               </button>
+
+              {/* Gated Private VIP Client Dossier Mode */}
+              <div className="mt-5 rounded-xl border border-[var(--sun-amber)]/35 bg-[var(--surface-elevated)] p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)]">
+                    {vipUnlocked ? (
+                      <Unlock className="h-3.5 w-3.5 text-[var(--sun-amber)]" aria-hidden="true" />
+                    ) : (
+                      <Lock className="h-3.5 w-3.5 text-[var(--sun-amber)]" aria-hidden="true" />
+                    )}
+                    <span>Private VIP Client Dossier</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-[var(--sun-amber)]">
+                    {vipUnlocked ? "Unlocked" : "BIM & Escrow"}
+                  </span>
+                </div>
+
+                {vipUnlocked ? (
+                  <div className="mt-3 space-y-2.5">
+                    <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      Confidential escrow certificate, C50 marine structural summary, and full {selectedUnit.name} pricing pack ready.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadBrochure(true)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-4 py-2.5 text-xs font-medium text-[var(--btn-primary-fg)] transition-colors hover:bg-[var(--btn-primary-hover-bg)]"
+                    >
+                      <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Download VIP Broker &amp; Engineering Dossier</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-2.5 space-y-2">
+                    <p className="text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                      Enter email or pass code <span className="font-mono-tabular text-[var(--sun-amber)]">MAREN-VIP</span> for confidential CAD/BIM &amp; escrow pack.
+                    </p>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={vipPassInput}
+                        onChange={(e) => setVipPassInput(e.target.value)}
+                        placeholder="Email or MAREN-VIP"
+                        aria-label="Private VIP dossier access code or email"
+                        className="w-full rounded-full border border-[var(--hairline-dark)] bg-[var(--surface-primary)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65 focus:border-[var(--sun-amber)] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleUnlockVip}
+                        className="shrink-0 rounded-full bg-[var(--btn-primary-bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--btn-primary-fg)] transition-colors hover:bg-[var(--btn-primary-hover-bg)]"
+                      >
+                        Unlock
+                      </button>
+                    </div>
+                    {vipError && (
+                      <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                        {vipError}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
-            <p className="mt-4 rounded-xl border border-[var(--hairline-dark)] bg-[var(--surface-secondary)] p-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Demonstration Note: Availability statuses, guide prices ({currency}), and booking submissions are client-side showcase previews ready to connect to your CRM webhook.
+            <p className="mt-4 px-1 text-[11px] leading-relaxed text-[var(--ink-secondary)]/80">
+              Showcase preview: unit statuses, guide prices ({currency}), and viewing inquiries operate client-side and connect directly to your CRM webhook in production.
             </p>
           </div>
 
           {/* Right: Structured Viewing & Inquiry Form + WhatsApp Launch */}
-          <div className="rounded-xl border border-[var(--hairline-dark)] bg-[var(--surface-secondary)] p-6 sm:p-8 lg:col-span-7">
+          <div className="rounded-2xl border border-[var(--hairline-dark)] bg-[var(--surface-secondary)] p-6 shadow-sm sm:p-8 lg:col-span-7">
             <form onSubmit={handleSubmitInquiry} noValidate className="space-y-6">
+              {/* Step 0: In-Person vs Live Virtual 3D Walkthrough */}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="block text-sm font-semibold text-[var(--ink-primary)]">
+                    Tour Format
+                  </span>
+                  {tourFormat === "virtual" && (
+                    <span className="font-mono-tabular text-xs text-[var(--sun-amber)]">
+                      Detected Timezone: {userTimezone}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    aria-pressed={tourFormat === "in-person"}
+                    onClick={() => setTourFormat("in-person")}
+                    className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
+                      tourFormat === "in-person"
+                        ? "border-[#16171A] bg-[#16171A] text-[#F4F0E8] dark:border-[#E09338] dark:bg-[#241E15] dark:text-[#F3EFE7]"
+                        : "border-[var(--hairline-dark)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
+                    }`}
+                  >
+                    <div>
+                      <span className="block text-sm font-semibold">In-Person Sunset Tour</span>
+                      <span
+                        className={`mt-0.5 block text-xs ${
+                          tourFormat === "in-person" ? "text-[#B8B2A6]" : "text-[var(--ink-secondary)]"
+                        }`}
+                      >
+                        Private peninsula arrival with advisor
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={tourFormat === "virtual"}
+                    onClick={() => setTourFormat("virtual")}
+                    className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
+                      tourFormat === "virtual"
+                        ? "border-[#16171A] bg-[#16171A] text-[#F4F0E8] dark:border-[#E09338] dark:bg-[#241E15] dark:text-[#F3EFE7]"
+                        : "border-[var(--hairline-dark)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]/45"
+                    }`}
+                  >
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                        <Video className="h-3.5 w-3.5 text-[#E09338]" aria-hidden="true" />
+                        <span>Live Virtual 3D Walkthrough</span>
+                      </span>
+                      <span
+                        className={`mt-0.5 block text-xs ${
+                          tourFormat === "virtual" ? "text-[#B8B2A6]" : "text-[var(--ink-secondary)]"
+                        }`}
+                      >
+                        20-min remote screen-shared tour
+                      </span>
+                    </div>
+                  </button>
+                </div>
+
+                {tourFormat === "virtual" && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-[var(--ink-secondary)]">Platform:</span>
+                    {(["Zoom", "Google Meet", "WhatsApp Video"] as const).map((plat) => (
+                      <button
+                        key={plat}
+                        type="button"
+                        onClick={() => setVirtualPlatform(plat)}
+                        className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                          virtualPlatform === plat
+                            ? "border-[var(--sun-amber)] bg-[var(--sun-amber)]/15 text-[var(--sun-amber)]"
+                            : "border-[var(--hairline-dark)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                        }`}
+                      >
+                        {plat}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* Step 1: Select Residence */}
               <div>
                 <span className="block text-sm font-semibold text-[var(--ink-primary)]">
@@ -270,7 +480,7 @@ export function BookingSection({
                     value={visitorName}
                     onChange={(e) => setVisitorName(e.target.value)}
                     placeholder="e.g. Aarav Mehta"
-                    className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65"
+                    className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65 transition-colors focus:border-[var(--sun-amber)] focus:outline-none focus:ring-2 focus:ring-[var(--sun-amber)]/20"
                   />
                 </div>
 
@@ -289,7 +499,7 @@ export function BookingSection({
                     value={visitorEmail}
                     onChange={(e) => setVisitorEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65"
+                    className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65 transition-colors focus:border-[var(--sun-amber)] focus:outline-none focus:ring-2 focus:ring-[var(--sun-amber)]/20"
                   />
                 </div>
 
@@ -306,7 +516,7 @@ export function BookingSection({
                     value={visitorPhone}
                     onChange={(e) => setVisitorPhone(e.target.value)}
                     placeholder="+971 50 000 0000"
-                    className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65"
+                    className="mt-2 w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65 transition-colors focus:border-[var(--sun-amber)] focus:outline-none focus:ring-2 focus:ring-[var(--sun-amber)]/20"
                   />
                 </div>
 
@@ -327,7 +537,7 @@ export function BookingSection({
                       type="date"
                       value={preferredDate}
                       onChange={(e) => setPreferredDate(e.target.value)}
-                      className="font-mono-tabular w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--ink-primary)]"
+                      className="font-mono-tabular w-full rounded-lg border border-[var(--hairline-dark)] bg-[var(--surface-elevated)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--ink-primary)] transition-colors focus:border-[var(--sun-amber)] focus:outline-none focus:ring-2 focus:ring-[var(--sun-amber)]/20"
                     />
                   </div>
                 </div>

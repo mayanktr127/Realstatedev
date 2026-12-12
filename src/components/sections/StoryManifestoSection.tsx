@@ -271,10 +271,10 @@ export function StoryManifestoSection() {
 
         {/* Centered Sticky Manifesto Statement */}
         <div className="relative z-30 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 pt-24 pb-8 sm:px-8 md:px-10 md:pb-10">
-          <div className="my-auto flex flex-col gap-3 sm:flex-row sm:items-baseline sm:gap-7 md:gap-9">
+          <div className="my-auto flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-6 md:gap-8">
             <span
               aria-hidden="true"
-              className="font-display italic font-normal text-3xl leading-[1.2] tracking-[-0.01em] text-[#E8C99B] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] select-none sm:text-5xl lg:text-[3.65rem]"
+              className="font-luxury text-4xl leading-[1.12] font-semibold tracking-[-0.015em] text-[#FAF7F2] drop-shadow-[0_4px_18px_rgba(0,0,0,0.5)] select-none sm:text-5xl lg:text-[4rem]"
             >
               We
             </span>
@@ -282,7 +282,7 @@ export function StoryManifestoSection() {
             <div
               role="tablist"
               aria-label="Architectural vision statements"
-              className="flex flex-col items-start gap-2 sm:gap-3"
+              className="flex flex-col items-start gap-1.5 sm:gap-2"
             >
               {MANIFESTO_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeIndex;
@@ -293,10 +293,10 @@ export function StoryManifestoSection() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => jumpToStep(idx)}
-                    className={`font-sans text-left text-3xl leading-[1.18] font-semibold tracking-[-0.025em] transition-[opacity,color,transform] duration-500 ease-out focus-visible:outline-none sm:text-5xl lg:text-[3.45rem] ${
+                    className={`font-luxury text-left text-4xl leading-[1.12] font-semibold tracking-[-0.015em] transition-[opacity,color,transform] duration-500 ease-out focus-visible:outline-none sm:text-5xl lg:text-[4rem] ${
                       isActive
                         ? "translate-x-1.5 text-[#FAF7F2] opacity-100 drop-shadow-[0_4px_18px_rgba(0,0,0,0.5)]"
-                        : "translate-x-0 text-[#EAE4D8] opacity-25 hover:opacity-60"
+                        : "translate-x-0 text-[#FAF7F2] opacity-30 hover:opacity-65"
                     }`}
                   >
                     {slide.phrase}

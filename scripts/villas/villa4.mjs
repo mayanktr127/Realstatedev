@@ -1,10 +1,22 @@
 import {
   buildPalmCluster,
-  createAngledBox,
   createAutoBox,
-  createBeveledBox,
-  createCurvedCylinder,
-  createSubdividedBox,
+  createBedEnsemble,
+  createCantileverStairRun,
+  createCoastalHeadlands,
+  createCoffeeTable,
+  createDaybedLounger,
+  createDiningEnsemble,
+  createGlassBalustrade,
+  createHearthAssembly,
+  createInfinityPoolEnsemble,
+  createKitchenEnsemble,
+  createLoungeChair,
+  createSmoothRoundedBox,
+  createSofaAssembly,
+  createTimberRafters,
+  createWindowAssembly,
+  createWovenRug,
 } from "./common.mjs";
 
 /**
@@ -26,88 +38,154 @@ export function buildVilla4Spec() {
     [-3.6, 4.85, 2.15, 5.2, 2.8, 0.36],
     [0, 6.48, 1.95, 14.2, 0.34, 4.2],
     [0, 6.48, -3.5, 14.2, 0.34, 3.5],
-    [-0.1, 0.18, -1.0, 12.1, 0.12, 6.7],
-    [4.1, 3.35, -1.1, 3.8, 0.22, 6.6],
-    [-4.1, 0.72, -1.6, 2.8, 0.94, 1.05],
-    [-0.6, 0.56, -1.2, 3.2, 0.5, 1.0],
-    [-2.8, 3.74, -0.8, 2.5, 0.45, 2.3],
   ];
 
   const warmLights = [
-    [-0.7, 3.1, -0.7, 4.2, 0.22],
-    [-3.4, 2.4, 0.55, 3.0, 0.2],
-    [2.95, 2.1, -0.5, 3.2, 0.22],
-    [-2.8, 4.5, -1.5, 3.4, 0.2],
-    [-4.1, 1.6, -4.1, 2.6, 0.18],
+    [0.0, 3.3, -0.5, 4.6, 0.22],
+    [-3.4, 2.5, -0.9, 3.8, 0.22],
+    [2.95, 2.5, -0.6, 3.4, 0.2],
+    [-2.8, 4.6, -0.8, 3.8, 0.22],
   ];
 
-  const { trunks, canopy } = buildPalmCluster(
+  const { trunks, canopy, planterRocks } = buildPalmCluster(
     [
-      { x: -7.6, z: 2.9, height: 4.85, tiltX: 0.9, tiltZ: 0.45 },
-      { x: -8.3, z: 0.6, height: 3.75, tiltX: -0.65, tiltZ: 0.35 },
-      { x: 7.55, z: 1.9, height: 5.2, tiltX: -0.85, tiltZ: 0.55 },
+      { x: -9.0, z: 3.1, height: 5.7, tiltX: 0.65, tiltZ: 0.48 },
+      { x: -9.1, z: -1.1, height: 6.3, tiltX: 0.48, tiltZ: -0.35 },
+      { x: 9.3, z: 1.5, height: 5.5, tiltX: -0.58, tiltZ: 0.32 },
+      { x: 9.4, z: -2.1, height: 6.1, tiltX: -0.45, tiltZ: -0.38 },
+      { x: -8.8, z: 6.2, height: 4.9, tiltX: 0.45, tiltZ: 0.5 },
     ],
     [
-      [-5.4, 0.32, -5.15],
-      [5.1, 0.32, -5.15],
-      [-6.1, 0.25, 2.8],
-      [6.4, 0.25, 2.4],
+      [-7.0, 0.14, 4.6],
+      [6.9, 0.14, 4.4],
+      [-7.1, 0.14, 1.1],
+      [6.8, 0.14, 0.9],
     ],
   );
 
-  const teakParts = [];
-  for (let i = 0; i < 18; i++) {
-    teakParts.push(createBeveledBox(-5.9 + i * 0.7, 0.14, 2.1, 0.65, 0.08, 1.38, 0.012));
-  }
-  for (let i = 0; i < 8; i++) {
-    teakParts.push(createBeveledBox(4.42 + i * 0.34, 0.14, 3.9, 0.3, 0.08, 3.4, 0.01));
-  }
-  teakParts.push(createBeveledBox(-2.8, 3.38, 2.85, 5.6, 0.16, 1.65, 0.02));
-  for (let i = 0; i < 9; i++) {
-    teakParts.push(createAutoBox(-5.65 + i * 0.28, 3.3, -4.62, 0.09, 6.2, 0.14, 1.5));
-  }
-  for (let i = 0; i < 13; i++) {
-    teakParts.push(createAutoBox(-5.8 + i * 0.96, 6.27, 2.1, 0.12, 0.08, 3.8, 1.5));
-  }
-  teakParts.push(createAutoBox(-4.2, 1.62, -4.16, 3.2, 2.85, 0.56, 1.0));
-  teakParts.push(createBeveledBox(-0.6, 0.46, -4.12, 3.0, 0.44, 0.5, 0.02));
-  for (const [cx, cz] of [
-    [-4.35, 1.25],
-    [-3.5, 1.25],
-    [-2.65, 1.25],
-    [-4.35, 0.05],
-    [-3.5, 0.05],
-    [-2.65, 0.05],
-  ]) {
-    teakParts.push(createBeveledBox(cx, 0.46, cz, 0.44, 0.06, 0.44, 0.015));
-    const backDir = cz > 0.65 ? 0.19 : -0.19;
-    teakParts.push(createBeveledBox(cx, 0.72, cz + backDir, 0.44, 0.46, 0.06, 0.015));
-  }
-  for (let i = 0; i < 14; i++) {
-    teakParts.push(createAutoBox(-4.3 + i * 0.22, 4.7, -2.02, 0.08, 2.35, 0.07, 1.2));
-  }
+  // Flagship infinity lap pool + chamfered travertine pavers
+  const poolKit = createInfinityPoolEnsemble({
+    plinthX: 0,
+    plinthZ: 2.8,
+    plinthW: 19.4,
+    plinthD: 15.8,
+    poolX: -1.65,
+    poolZ: 4.95,
+    poolW: 10.2,
+    poolD: 3.9,
+    waterY: 0.11,
+  });
 
-  const stairParts = [];
-  for (let step = 0; step < 12; step++) {
-    stairParts.push(
-      createBeveledBox(2.95, 0.42 + step * 0.26, 1.1 - step * 0.34, 1.45, 0.12, 0.36, 0.018),
-    );
-  }
+  // Double-Height Living Pavilion (camera [0.95, 1.78, 1.65] -> [-1.0, 1.0, -0.95])
+  const livingSofa = createSofaAssembly({
+    cx: -0.6,
+    cy: 0.22,
+    cz: -1.95,
+    length: 3.35,
+    depth: 0.98,
+    facingAngle: 0,
+    seats: 3,
+  });
+  const livingCoffee = createCoffeeTable({ cx: -0.6, cy: 0.22, cz: -0.78, w: 1.55, d: 0.88, h: 0.36 });
+  const livingChair = createLoungeChair({ cx: 1.32, cy: 0.22, cz: -0.95, rotY: -Math.PI * 0.65 });
+  const livingHearth = createHearthAssembly({ cx: -0.6, cy: 0.22, cz: -4.15, w: 2.75, d: 0.68, axis: "z" });
 
-  const emissiveParts = [
-    createAutoBox(-3.5, 2.42, 0.65, 1.75, 0.04, 0.06, 1.0),
-    createAutoBox(-4.1, 1.56, -3.86, 2.9, 0.03, 0.04, 1.0),
-    createCurvedCylinder(-4.25, 3.88, -1.55, 0.12, 0.09, 0.32, 0, 0, 2, 10),
-    createCurvedCylinder(-1.35, 3.88, -1.55, 0.12, 0.09, 0.32, 0, 0, 2, 10),
-  ];
-  for (let step = 0; step < 12; step++) {
-    emissiveParts.push(
-      createAutoBox(2.95, 0.35 + step * 0.26, 1.1 - step * 0.34, 1.32, 0.02, 0.06, 1.0),
-    );
-  }
+  // Gallery Dining & Monolithic Kitchen (camera [-1.05, 1.82, 1.45] -> [-3.75, 1.08, -0.85])
+  const kitchen = createKitchenEnsemble({
+    islandX: -4.1,
+    islandY: 0.22,
+    islandZ: -2.45,
+    islandW: 2.75,
+    islandD: 1.02,
+    wallX: -4.1,
+    wallZ: -4.22,
+    wallW: 3.35,
+    wallH: 2.98,
+    stoolSideZ: 0.76,
+    stoolCount: 3,
+  });
+  const dining = createDiningEnsemble({
+    cx: -3.9,
+    cy: 0.22,
+    cz: -0.45,
+    length: 2.55,
+    width: 1.02,
+    seatsPerSide: 3,
+    axis: "z",
+    ceilingY: 3.22,
+  });
+
+  // West Lagoon Primary Suite (camera [-0.35, 4.72, 1.3] -> [-3.05, 4.0, -0.75])
+  const bedSuite = createBedEnsemble({
+    cx: -2.85,
+    cy: 3.49,
+    cz: -0.85,
+    rotY: 0,
+  });
+
+  // Poolside sun loungers on East teak deck
+  const lounger1 = createDaybedLounger({ cx: 5.0, cy: 0.18, cz: 4.1, rotY: 0 });
+  const lounger2 = createDaybedLounger({ cx: 6.05, cy: 0.18, cz: 4.1, rotY: 0 });
+
+  // Cantilevered Under-Lit Roman Travertine Staircase ([2.95, 2.25, -0.5]) anchored into spine pier x=2.15
+  const stairs = createCantileverStairRun({
+    x: 2.98,
+    yStart: 0.44,
+    zStart: 1.15,
+    dx: 0,
+    dz: -0.32,
+    count: 12,
+    rise: 0.27,
+    treadW: 1.45,
+    treadD: 0.34,
+    treadThick: 0.085,
+  });
+
+  // Upper Gallery Bronze Aperture (UpperWindow at [4.1, 4.55, 2.75], 3.40 m x 2.15 m, Sill +3.43 m)
+  const upperApertureWin = createWindowAssembly({
+    cx: 4.1,
+    cy: 4.55,
+    cz: 2.65,
+    width: 3.4,
+    height: 2.15,
+    axis: "z",
+    mullions: 2,
+  });
+  const westUpperWin = createWindowAssembly({
+    cx: -3.2,
+    cy: 4.72,
+    cz: 2.15,
+    width: 4.9,
+    height: 2.55,
+    axis: "z",
+    mullions: 2,
+  });
+  // Pocketed Ground Doorway Panels (center x = -1.2..2.0 stays 100% OPEN so Living/Entry slides straight inside!)
+  const pocketLeftSlider = createWindowAssembly({
+    cx: -3.9,
+    cy: 1.72,
+    cz: 2.45,
+    width: 4.2,
+    height: 2.95,
+    axis: "z",
+    mullions: 2,
+  });
+  const eastGroundGlass = createWindowAssembly({
+    cx: 4.15,
+    cy: 1.72,
+    cz: 2.55,
+    width: 3.5,
+    height: 2.95,
+    axis: "z",
+    mullions: 1,
+  });
+
+  const upperWestBalconyRail = createGlassBalustrade(-5.95, 3.25, 0.8, 3.25, 3.49, 1.0);
+  const upperEastBalconyRail = createGlassBalustrade(2.2, 3.55, 5.95, 3.55, 3.49, 1.0);
+  const stairGuardRail = createGlassBalustrade(3.72, 1.1, 3.72, -2.4, 3.49, 0.96);
 
   return {
-    sceneName: "Villa4PeninsulaFlagship",
+    sceneName: "MarenVilla4",
     occluders,
     warmLights,
     nodes: [
@@ -115,171 +193,196 @@ export function buildVilla4Spec() {
         name: "SiteGround",
         material: "ground",
         parts: [
-          createAutoBox(0, -0.35, -1.2, 18.2, 0.7, 13.8, 1.6),
-          createBeveledBox(0, 0.06, -0.6, 13.4, 0.12, 10.6, 0.03),
-          createAutoBox(0, -0.25, 5.75, 18.4, 0.9, 0.4, 1.8),
-          createBeveledBox(-3.2, 0.14, -6.2, 2.2, 0.08, 1.0, 0.02),
-          createBeveledBox(-3.2, 0.14, -7.5, 2.2, 0.08, 1.0, 0.02),
+          ...poolKit.siteParts,
+          createSmoothRoundedBox(0, -0.06, -3.1, 19.4, 0.34, 8.2, 0.02, 1),
+        ],
+      },
+      {
+        name: "BasaltTrim",
+        material: "charcoal",
+        parts: [
+          ...poolKit.basaltParts,
+          ...livingHearth.charcoal,
+          ...planterRocks,
+          createSmoothRoundedBox(-6.9, 0.22, 2.8, 1.4, 0.14, 5.4, 0.02, 1),
+          createSmoothRoundedBox(6.8, 0.22, 2.8, 1.4, 0.14, 5.4, 0.02, 1),
         ],
       },
       {
         name: "LagoonPool",
         material: "water",
-        aoOptions: { skipAO: true },
-        parts: [
-          createSubdividedBox(-0.8, 0.06, 4.15, 10.2, 0.1, 3.1, 16, 1, 8),
-          createSubdividedBox(0, -0.44, 14.0, 128.0, 0.16, 100.0, 24, 1, 24),
-        ],
+        aoOptions: { aoStrength: 0.22 },
+        parts: [...poolKit.waterParts],
       },
       {
         name: "DistantHeadland",
         material: "ground",
-        aoOptions: { aoStrength: 0.2 },
-        parts: [
-          createBeveledBox(-24, -0.2, -26, 36, 0.9, 14, 0.12),
-          createBeveledBox(26, -0.15, -30, 32, 1.15, 16, 0.15),
-        ],
+        aoOptions: { skipAO: true },
+        parts: createCoastalHeadlands(),
       },
-      { name: "TeakCladding", material: "teak", parts: teakParts },
       {
         name: "ExteriorWalls",
         material: "limestone",
         parts: [
-          createAutoBox(-2.4, 3.25, -4.55, 8.2, 6.3, 0.42, 0.9),
-          createAutoBox(4.1, 3.25, -4.55, 4.4, 6.3, 0.42, 0.9),
-          createAutoBox(-6.35, 3.25, -1.0, 0.44, 6.3, 7.5, 0.9),
-          createAutoBox(6.15, 3.25, -0.9, 0.44, 6.3, 7.7, 0.9),
-          createAutoBox(-2.1, 3.35, -1.35, 8.1, 0.28, 6.1, 1.0),
-          createAutoBox(2.15, 3.25, -0.8, 0.34, 6.3, 3.6, 0.9),
-          createAutoBox(4.15, 2.95, 2.55, 4.3, 0.95, 0.4, 0.9),
-          createAutoBox(4.15, 5.98, 2.55, 4.3, 0.72, 0.4, 0.9),
-          createAutoBox(-3.6, 4.85, 2.15, 5.2, 2.8, 0.36, 0.9),
-          createBeveledBox(-0.8, 0.11, 5.75, 10.6, 0.22, 0.28, 0.025),
-          createBeveledBox(-6.0, 0.11, 4.15, 0.3, 0.22, 3.4, 0.025),
-          createBeveledBox(4.1, 0.04, 3.55, 0.85, 0.14, 1.4, 0.02),
+          createAutoBox(-2.4, 3.25, -4.55, 8.2, 6.3, 0.44, 1.0),
+          createAutoBox(4.1, 3.25, -4.55, 4.4, 6.3, 0.44, 1.0),
+          createAutoBox(-6.35, 3.25, -1.0, 0.44, 6.3, 7.5, 1.0),
+          createAutoBox(6.15, 3.25, -0.9, 0.44, 6.3, 7.7, 1.0),
+          // Double-height sculptural spine pier anchoring cantilevered treads
+          createAutoBox(2.15, 3.25, -0.8, 0.36, 6.3, 3.8, 1.0),
+          // Aperture cheek piers & recessed spandrels around Upper Gallery Window
+          createAutoBox(2.25, 4.65, 2.6, 0.34, 2.9, 0.48, 1.0),
+          createAutoBox(5.95, 4.65, 2.6, 0.34, 2.9, 0.48, 1.0),
+          createAutoBox(4.15, 3.28, 2.6, 4.2, 0.44, 0.48, 1.0),
+          createAutoBox(4.15, 5.95, 2.6, 4.2, 0.65, 0.48, 1.0),
+          // Upper mezzanine floor spandrel
+          createSmoothRoundedBox(-2.1, 3.35, -1.35, 8.1, 0.28, 6.1, 0.02, 1),
+          createSmoothRoundedBox(4.1, 3.35, -1.1, 3.9, 0.28, 6.6, 0.02, 1),
+          createSmoothRoundedBox(-0.1, 0.14, -1.0, 12.1, 0.2, 7.0, 0.02, 1),
         ],
       },
       {
-        name: "StructuralFrames",
-        material: "charcoal",
+        name: "TeakCladding",
+        material: "teak",
         parts: [
-          createAutoBox(-5.8, 1.75, 2.48, 0.09, 3.2, 0.14, 1.5),
-          createAutoBox(-3.1, 1.75, 2.48, 0.09, 3.2, 0.14, 1.5),
-          createAutoBox(-0.52, 1.75, 2.48, 0.11, 3.2, 0.18, 1.5),
-          createAutoBox(2.12, 1.75, 2.48, 0.11, 3.2, 0.18, 1.5),
-          createAutoBox(5.85, 1.75, 2.48, 0.09, 3.2, 0.14, 1.5),
-          createAutoBox(0.8, 0.16, 2.48, 2.6, 0.04, 0.18, 1.5),
-          createAutoBox(0, 3.32, 2.48, 12.1, 0.14, 0.18, 2.0),
-          createAutoBox(2.25, 2.35, -0.5, 0.04, 2.8, 0.04, 1.5),
-          createAngledBox(2.25, 2.65, -0.8, 0.04, 0.04, 4.2, -0.56, 0),
-          createAutoBox(-5.4, 3.85, 3.62, 0.06, 0.95, 0.06, 1.0),
-          createAutoBox(-2.8, 3.85, 3.62, 0.06, 0.95, 0.06, 1.0),
-          createAutoBox(-0.2, 3.85, 3.62, 0.06, 0.95, 0.06, 1.0),
-          createAutoBox(-2.8, 4.32, 3.62, 5.4, 0.05, 0.06, 2.0),
-          createAutoBox(2.22, 4.5, 2.86, 0.06, 2.25, 0.56, 1.5),
-          createAutoBox(5.96, 4.5, 2.86, 0.06, 2.25, 0.56, 1.5),
-          createAutoBox(-4.9, 0.42, -0.85, 0.36, 0.62, 0.36, 1.0),
-          createAutoBox(-4.1, 0.42, -0.85, 0.36, 0.62, 0.36, 1.0),
-          createAutoBox(-3.3, 0.42, -0.85, 0.36, 0.62, 0.36, 1.0),
+          // Ventilated East waterfront teak boardwalk terrace & cantilevered upper decks
+          createSmoothRoundedBox(5.35, 0.2, 4.1, 3.2, 0.09, 3.9, 0.02, 2),
+          createSmoothRoundedBox(-2.55, 3.43, 2.8, 6.8, 0.1, 1.05, 0.02, 1),
+          createSmoothRoundedBox(4.1, 3.43, 3.1, 3.9, 0.1, 1.05, 0.02, 1),
+          // Vertical timber architectural louver accents along East wing flank
+          ...createTimberRafters({ cx: 5.98, cy: 1.75, cz: -1.8, span: 2.8, count: 10, axis: "z", w: 0.06, h: 2.95, length: 0.18 }),
+          ...lounger1.wood,
+          ...lounger2.wood,
         ],
       },
       {
-        name: "GlassWindows",
-        material: "glass",
-        aoOptions: { skipAO: true },
+        name: "InteriorCabinetry",
+        material: "teak",
         parts: [
-          createSubdividedBox(-3.16, 1.75, 2.46, 5.25, 3.05, 0.05, 4, 2, 1),
-          createSubdividedBox(-1.1, 1.75, 2.38, 1.2, 3.05, 0.04, 1, 2, 1),
-          createSubdividedBox(3.98, 1.75, 2.46, 3.68, 3.05, 0.05, 3, 2, 1),
-          createSubdividedBox(1.8, 1.75, -4.45, 2.1, 3.0, 0.05, 2, 2, 1),
-          createSubdividedBox(-2.8, 3.85, 3.6, 5.4, 0.92, 0.04, 4, 1, 1),
-          createSubdividedBox(-2.9, 4.65, 2.16, 4.4, 2.35, 0.05, 3, 2, 1),
+          // Tall double-height fluted teak spine feature wall
+          ...createTimberRafters({ cx: -0.6, cy: 3.1, cz: -4.28, span: 4.8, count: 18, axis: "x", w: 0.06, h: 5.4, length: 0.12 }),
+          ...kitchen.wood,
+          ...dining.wood,
+          ...livingChair.wood,
+          ...bedSuite.wood,
         ],
       },
-      {
-        name: "UpperWindow",
-        material: "glass",
-        aoOptions: { skipAO: true },
-        parts: [createSubdividedBox(4.1, 4.52, 2.54, 3.4, 2.15, 0.05, 2, 2, 1)],
-      },
-      {
-        name: "UpperWindowFrame",
-        material: "bronze",
-        parts: [
-          createBeveledBox(4.1, 5.61, 2.62, 3.56, 0.09, 0.34, 0.015),
-          createBeveledBox(4.1, 3.43, 2.62, 3.56, 0.09, 0.38, 0.015),
-          createAutoBox(2.37, 4.52, 2.6, 0.09, 2.22, 0.3, 1.2),
-          createAutoBox(5.83, 4.52, 2.6, 0.09, 2.22, 0.3, 1.2),
-          createAutoBox(4.1, 4.52, 2.58, 0.05, 2.12, 0.12, 1.2),
-        ],
-      },
-      { name: "TravertineStairs", material: "travertine", parts: stairParts },
       {
         name: "InteriorRooms",
         material: "travertine",
         parts: [
-          createAutoBox(-0.1, 0.18, -1.0, 12.1, 0.12, 6.7, 0.85),
-          createBeveledBox(-4.1, 0.72, -1.65, 2.8, 0.94, 1.05, 0.03),
-          createBeveledBox(-3.5, 0.74, 0.65, 2.2, 0.09, 1.0, 0.025),
-          createBeveledBox(-4.15, 0.44, 0.65, 0.36, 0.56, 0.52, 0.02),
-          createBeveledBox(-2.85, 0.44, 0.65, 0.36, 0.56, 0.52, 0.02),
-          createBeveledBox(-0.45, 0.44, 0.35, 1.65, 0.09, 0.96, 0.025),
-          createBeveledBox(-0.95, 0.32, 0.35, 0.38, 0.18, 0.45, 0.02),
-          createBeveledBox(0.05, 0.32, 0.35, 0.38, 0.18, 0.45, 0.02),
-          createAutoBox(4.1, 3.35, -1.1, 3.8, 0.22, 6.6, 0.9),
-          createBeveledBox(-4.25, 3.68, -1.55, 0.52, 0.38, 0.46, 0.02),
-          createBeveledBox(-1.35, 3.68, -1.55, 0.52, 0.38, 0.46, 0.02),
+          createAutoBox(-2.1, 3.45, -1.35, 7.8, 0.1, 5.8, 1.0),
+          createAutoBox(4.1, 3.45, -1.1, 3.6, 0.1, 6.3, 1.0),
+          ...livingCoffee.stone,
+          ...livingHearth.stone,
+          ...kitchen.stone,
+          ...dining.stone,
+          ...bedSuite.stone,
         ],
+      },
+      {
+        name: "TravertineStairs",
+        material: "travertine",
+        parts: [...stairs.treads, ...poolKit.stairParts],
       },
       {
         name: "InteriorRugs",
         material: "rug",
         parts: [
-          createBeveledBox(-0.6, 0.25, -0.15, 4.1, 0.03, 3.4, 0.01),
-          createBeveledBox(-3.5, 0.25, 0.65, 3.1, 0.03, 2.3, 0.01),
-          createBeveledBox(-2.8, 3.5, -0.5, 3.8, 0.03, 3.2, 0.01),
+          createWovenRug(-0.6, 0.245, -1.35, 3.9, 3.4),
+          createWovenRug(-3.9, 0.245, -0.45, 2.8, 3.1),
+          createWovenRug(-2.85, 3.505, -0.85, 3.6, 3.4),
         ],
       },
       {
         name: "InteriorFurnishings",
         material: "upholstery",
         parts: [
-          createBeveledBox(-0.45, 0.42, -1.35, 3.3, 0.24, 1.02, 0.03),
-          createBeveledBox(-1.68, 0.42, -0.42, 0.95, 0.24, 1.7, 0.03),
-          createBeveledBox(-1.65, 0.59, -1.3, 0.82, 0.14, 0.88, 0.04),
-          createBeveledBox(-0.8, 0.59, -1.3, 0.82, 0.14, 0.88, 0.04),
-          createBeveledBox(0.05, 0.59, -1.3, 0.82, 0.14, 0.88, 0.04),
-          createBeveledBox(0.88, 0.59, -1.3, 0.78, 0.14, 0.88, 0.04),
-          createBeveledBox(-0.45, 0.8, -1.74, 3.25, 0.4, 0.22, 0.04),
-          createBeveledBox(1.3, 0.46, -0.1, 0.76, 0.26, 0.76, 0.04),
-          createBeveledBox(1.48, 0.72, -0.1, 0.2, 0.38, 0.72, 0.04),
-          createBeveledBox(-2.8, 3.68, -0.65, 2.3, 0.26, 2.25, 0.03),
-          createBeveledBox(-2.8, 3.88, -0.55, 2.22, 0.2, 2.15, 0.04),
-          createBeveledBox(-3.3, 4.05, -1.38, 0.82, 0.18, 0.46, 0.05),
-          createBeveledBox(-2.3, 4.05, -1.38, 0.82, 0.18, 0.46, 0.05),
-          createBeveledBox(-2.8, 3.74, 0.82, 1.65, 0.36, 0.46, 0.03),
-          createBeveledBox(5.0, 0.32, 4.1, 0.78, 0.22, 1.95, 0.03),
-          createAngledBox(5.0, 0.54, 4.82, 0.76, 0.14, 0.62, -0.45, 0),
-          createBeveledBox(6.05, 0.32, 4.1, 0.78, 0.22, 1.95, 0.03),
-          createAngledBox(6.05, 0.54, 4.82, 0.76, 0.14, 0.62, -0.45, 0),
+          ...livingSofa.upholstery,
+          ...livingChair.upholstery,
+          ...kitchen.upholstery,
+          ...dining.upholstery,
+          ...bedSuite.upholstery,
+          ...lounger1.upholstery,
+          ...lounger2.upholstery,
         ],
       },
-      { name: "WarmEmissive", material: "emissive", aoOptions: { skipAO: true }, parts: emissiveParts },
+      {
+        name: "UpperWindowFrame",
+        material: "bronze",
+        parts: [
+          ...upperApertureWin.frames,
+          //Signature sun-louvre bronze cheeks flanking Upper Gallery Window edges without blocking central pane
+          ...createTimberRafters({ cx: 2.65, cy: 4.55, cz: 2.84, span: 0.36, count: 3, axis: "x", w: 0.032, h: 2.15, length: 0.18 }),
+          ...createTimberRafters({ cx: 5.55, cy: 4.55, cz: 2.84, span: 0.36, count: 3, axis: "x", w: 0.032, h: 2.15, length: 0.18 }),
+        ],
+      },
+      {
+        name: "UpperWindow",
+        material: "glass",
+        parts: [...upperApertureWin.glass],
+      },
+      {
+        name: "StructuralFrames",
+        material: "bronze",
+        parts: [
+          ...westUpperWin.frames,
+          ...pocketLeftSlider.frames,
+          ...eastGroundGlass.frames,
+          ...upperWestBalconyRail.frames,
+          ...upperEastBalconyRail.frames,
+          ...stairGuardRail.frames,
+          ...poolKit.frameParts,
+          ...livingSofa.frames,
+          ...livingCoffee.frames,
+          ...kitchen.frames,
+          ...dining.frames,
+        ],
+      },
+      {
+        name: "GlassWindows",
+        material: "glass",
+        parts: [
+          ...westUpperWin.glass,
+          ...pocketLeftSlider.glass,
+          ...eastGroundGlass.glass,
+          ...upperWestBalconyRail.glass,
+          ...upperEastBalconyRail.glass,
+          ...stairGuardRail.glass,
+        ],
+      },
+      {
+        name: "WarmEmissive",
+        material: "emissive",
+        aoOptions: { skipAO: true },
+        parts: [
+          ...stairs.emissive,
+          ...livingHearth.emissive,
+          ...dining.emissive,
+          ...bedSuite.emissive,
+          ...poolKit.emissiveParts,
+          // Upper oculus rim indirect LED & living pavilion soffit wash
+          createAutoBox(0.0, 6.32, -0.15, 3.2, 0.03, 0.06, 0.8),
+          createAutoBox(0.0, 6.32, -1.75, 3.2, 0.03, 0.06, 0.8),
+        ],
+      },
       {
         name: "Roof",
         material: "limestone",
         parts: [
+          // 14.20 m cantilevered roof enclosing the open oculus skylight slot over stair & double-height spine
           createAutoBox(0, 6.48, 1.95, 14.2, 0.34, 4.2, 1.2),
           createAutoBox(0, 6.48, -3.5, 14.2, 0.34, 3.5, 1.2),
           createAutoBox(-4.4, 6.48, -0.9, 5.4, 0.34, 1.85, 1.1),
           createAutoBox(4.4, 6.48, -0.9, 5.4, 0.34, 1.85, 1.1),
+          // Cohesive overhanging soffit beams that lift cleanly with the Roof on cutaway
+          ...createTimberRafters({ cx: -0.1, cy: 6.24, cz: 2.95, span: 12.0, count: 18, axis: "x", w: 0.07, h: 0.14, length: 2.1 }),
           createAutoBox(0, 6.67, 4.02, 14.26, 0.08, 0.08, 2.0),
           createAutoBox(0, 6.67, -5.22, 14.26, 0.08, 0.08, 2.0),
         ],
       },
       { name: "PalmTrunks", material: "teak", parts: trunks },
-      { name: "CoastalLandscape", material: "foliage", parts: canopy },
+      { name: "CoastalLandscape", material: "foliage", aoOptions: { aoStrength: 0.3 }, parts: canopy },
     ],
   };
 }
-
