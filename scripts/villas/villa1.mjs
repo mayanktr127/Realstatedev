@@ -17,6 +17,11 @@ import {
   createWindowAssembly,
   createWovenRug,
   createBedEnsemble,
+  createBookshelfConsole,
+  createFloorLantern,
+  createFramedArtwork,
+  createIndoorPlanter,
+  createTrailingBalconyVines,
 } from "./common.mjs";
 
 /**
@@ -131,6 +136,18 @@ export function buildVilla1Spec() {
 
   const loungerW = createDaybedLounger({ cx: -3.1, cy: 0.18, cz: 4.3, rotY: 0 });
   const loungerE = createDaybedLounger({ cx: 3.1, cy: 0.18, cz: 4.3, rotY: 0 });
+
+  // Curated gallery micro-props: framed artwork, floor lanterns, shelving, indoor greenery & balcony vines
+  const livingArt = createFramedArtwork({ cx: 2.02, cy: 1.85, cz: -0.9, w: 1.5, h: 1.95, rotY: Math.PI / 2 });
+  const diningArt = createFramedArtwork({ cx: -4.3, cy: 1.95, cz: -4.31, w: 2.1, h: 1.65, rotY: 0 });
+  const suiteArt = createFramedArtwork({ cx: -6.4, cy: 4.85, cz: -0.85, w: 1.6, h: 1.45, rotY: Math.PI / 2 });
+  const livingBookshelf = createBookshelfConsole({ cx: 5.95, cy: 0.22, cz: -3.2, w: 1.8, d: 0.4, h: 0.78, rotY: Math.PI / 2 });
+  const livingLantern = createFloorLantern({ cx: 2.45, cy: 0.22, cz: -3.55, h: 0.84, w: 0.3 });
+  const suiteLantern = createFloorLantern({ cx: -5.65, cy: 3.49, cz: -2.4, h: 0.72, w: 0.26 });
+  const livingPlanter = createIndoorPlanter({ cx: 2.35, cy: 0.22, cz: 1.35, scale: 1.0 });
+  const diningPlanter = createIndoorPlanter({ cx: -5.75, cy: 0.22, cz: 1.35, scale: 0.95 });
+  const westBalconyVines = createTrailingBalconyVines({ cx: -4.3, cy: 3.48, cz: 3.25, span: 3.8, axis: "x", count: 5 });
+  const eastBalconyVines = createTrailingBalconyVines({ cx: 4.3, cy: 3.48, cz: 3.25, span: 3.8, axis: "x", count: 5 });
 
   // Windows & glass balustrades (keeping ground doorways cleanly open for inside traversal!)
   const eastUpperWin = createWindowAssembly({
@@ -294,6 +311,11 @@ export function buildVilla1Spec() {
           ...accentChair.wood,
           ...eastUpperChair.wood,
           ...bedSuite.wood,
+          ...livingBookshelf.wood,
+          ...livingLantern.wood,
+          ...suiteLantern.wood,
+          ...livingPlanter.wood,
+          ...diningPlanter.wood,
         ],
       },
       {
@@ -309,6 +331,14 @@ export function buildVilla1Spec() {
           ...eastUpperTable.stone,
           ...dining.stone,
           ...bedSuite.stone,
+          ...livingArt.stone,
+          ...diningArt.stone,
+          ...suiteArt.stone,
+          ...livingBookshelf.stone,
+          ...livingPlanter.stone,
+          ...diningPlanter.stone,
+          ...westBalconyVines.stone,
+          ...eastBalconyVines.stone,
         ],
       },
       {
@@ -339,6 +369,7 @@ export function buildVilla1Spec() {
           ...bedSuite.upholstery,
           ...loungerW.upholstery,
           ...loungerE.upholstery,
+          ...livingBookshelf.upholstery,
         ],
       },
       {
@@ -369,6 +400,9 @@ export function buildVilla1Spec() {
           ...coffee.frames,
           ...eastUpperTable.frames,
           ...dining.frames,
+          ...livingArt.frames,
+          ...diningArt.frames,
+          ...suiteArt.frames,
         ],
       },
       {
@@ -394,6 +428,11 @@ export function buildVilla1Spec() {
           ...bedSuite.emissive,
           ...livingHearth.emissive,
           ...poolKit.emissiveParts,
+          ...livingArt.emissive,
+          ...diningArt.emissive,
+          ...suiteArt.emissive,
+          ...livingLantern.emissive,
+          ...suiteLantern.emissive,
           // Warm pavilion soffit light channels
           createAutoBox(-4.3, 3.16, -2.5, 3.6, 0.03, 0.08, 0.8),
           createAutoBox(4.3, 3.16, -2.5, 3.6, 0.03, 0.08, 0.8),
@@ -415,7 +454,18 @@ export function buildVilla1Spec() {
         ],
       },
       { name: "PalmTrunks", material: "teak", parts: trunks },
-      { name: "CoastalLandscape", material: "foliage", aoOptions: { aoStrength: 0.3 }, parts: canopy },
+      {
+        name: "CoastalLandscape",
+        material: "foliage",
+        aoOptions: { aoStrength: 0.3 },
+        parts: [
+          ...canopy,
+          ...livingPlanter.foliage,
+          ...diningPlanter.foliage,
+          ...westBalconyVines.foliage,
+          ...eastBalconyVines.foliage,
+        ],
+      },
     ],
   };
 }

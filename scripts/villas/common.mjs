@@ -1070,7 +1070,7 @@ export function createCoffeeTable({ cx, cy = 0.22, cz, w = 1.65, d = 0.92, h = 0
     ),
   ];
 
-  // Sculptural ceramic vessel & slim bronze tray on tabletop
+  // Sculptural ceramic vessel, slim bronze tray & stacked hardcover art books on tabletop
   const decorStone = [
     createRevolvedMesh(
       [
@@ -1083,12 +1083,30 @@ export function createCoffeeTable({ cx, cy = 0.22, cz, w = 1.65, d = 0.92, h = 0
         [0.04, 0.21],
       ],
       14,
-      cx + 0.18,
+      cx + 0.2,
       cy + h,
+      cz + 0.06,
+    ),
+    // Small ceramic cup/vessel beside tray
+    createRevolvedMesh(
+      [
+        [0.04, 0],
+        [0.065, 0.05],
+        [0.055, 0.09],
+        [0.0, 0.09],
+      ],
+      10,
+      cx - 0.14,
+      cy + h + 0.02,
       cz + 0.04,
     ),
   ];
-  const frames = [createSmoothRoundedBox(cx - 0.22, cy + h + 0.012, cz - 0.04, 0.36, 0.022, 0.26, 0.008, 1)];
+  const frames = [
+    createSmoothRoundedBox(cx - 0.2, cy + h + 0.012, cz - 0.04, 0.38, 0.022, 0.28, 0.008, 1),
+    // Staggered coffee-table architectural monograph books
+    createAngledBox(cx + 0.02, cy + h + 0.018, cz - 0.14, 0.28, 0.032, 0.22, 0, 0.14, 0, 0.006),
+    createAngledBox(cx + 0.03, cy + h + 0.046, cz - 0.13, 0.24, 0.026, 0.19, 0, -0.08, 0, 0.005),
+  ];
 
   return { stone: [...stone, ...decorStone], frames };
 }
@@ -1401,6 +1419,210 @@ export function createHearthAssembly({ cx, cy = 0.22, cz, w = 2.4, d = 0.75, axi
 
 export function createWovenRug(cx, cy, cz, w, d) {
   return createSmoothRoundedBox(cx, cy, cz, w, 0.03, d, 0.012, 1);
+}
+
+/**
+ * Framed architectural gallery artwork with bronze surround & warm top picture light.
+ */
+export function createFramedArtwork({ cx, cy, cz, w = 1.35, h = 1.75, rotY = 0 }) {
+  const frames = [
+    createSmoothRoundedBox(0, h / 2, 0, w, 0.05, 0.06, 0.01, 1),
+    createSmoothRoundedBox(0, -h / 2, 0, w, 0.05, 0.06, 0.01, 1),
+    createSmoothRoundedBox(-w / 2, 0, 0, 0.05, h, 0.06, 0.01, 1),
+    createSmoothRoundedBox(w / 2, 0, 0, 0.05, h, 0.06, 0.01, 1),
+    // Slim top gallery light arm
+    createSmoothRoundedBox(0, h / 2 + 0.08, 0.08, w * 0.45, 0.024, 0.14, 0.006, 1),
+  ];
+  const canvas = [createAutoBox(0, 0, -0.012, w - 0.09, h - 0.09, 0.018, 1.0)];
+  const emissive = [createAutoBox(0, h / 2 + 0.065, 0.13, w * 0.36, 0.016, 0.024, 0.5)];
+  return {
+    frames: [transformGeo(mergeGeometriesToRaw(frames), cx, cy, cz, 0, rotY, 0)],
+    stone: [transformGeo(mergeGeometriesToRaw(canvas), cx, cy, cz, 0, rotY, 0)],
+    emissive: [transformGeo(mergeGeometriesToRaw(emissive), cx, cy, cz, 0, rotY, 0)],
+  };
+}
+
+/**
+ * Coastal slatted timber & glowing alabaster floor lantern.
+ */
+export function createFloorLantern({ cx, cy = 0.22, cz, h = 0.72, w = 0.28 }) {
+  const wood = [
+    createSmoothRoundedBox(cx, cy + 0.025, cz, w, 0.05, w, 0.01, 1),
+    createSmoothRoundedBox(cx, cy + h - 0.025, cz, w, 0.05, w, 0.01, 1),
+  ];
+  for (const dx of [-w * 0.44, w * 0.44]) {
+    for (const dz of [-w * 0.44, w * 0.44]) {
+      wood.push(createAutoBox(cx + dx, cy + h * 0.5, cz + dz, 0.028, h, 0.028, 0.5));
+    }
+  }
+  const emissive = [
+    createSmoothRoundedBox(cx, cy + h * 0.5, cz, w * 0.68, h * 0.78, w * 0.68, 0.03, 1),
+  ];
+  return { wood, emissive };
+}
+
+/**
+ * Sculpted ceramic floor planter with branching indoor Monstera/Ficus botanical stems & curved leaves.
+ */
+export function createIndoorPlanter({ cx, cy = 0.22, cz, scale = 1.0 }) {
+  const stone = [
+    createRevolvedMesh(
+      [
+        [0.14 * scale, 0],
+        [0.24 * scale, 0.24 * scale],
+        [0.21 * scale, 0.42 * scale],
+        [0.17 * scale, 0.43 * scale],
+        [0.0, 0.39 * scale],
+      ],
+      14,
+      cx,
+      cy,
+      cz,
+    ),
+  ];
+  const stems = [];
+  const leaves = [];
+  const leafCount = 9;
+  for (let i = 0; i < leafCount; i++) {
+    const yaw = (i / leafCount) * Math.PI * 2 + scale * 1.1;
+    const h = (0.68 + (i % 3) * 0.24) * scale;
+    const spread = (0.32 + (i % 2) * 0.14) * scale;
+    const sx = Math.sin(yaw);
+    const czDir = Math.cos(yaw);
+    const tipX = cx + sx * spread;
+    const tipY = cy + h;
+    const tipZ = cz + czDir * spread;
+    stems.push(
+      createSweptTube(
+        [
+          [cx, cy + 0.36 * scale, cz],
+          [cx + sx * spread * 0.4, cy + h * 0.65, cz + czDir * spread * 0.4],
+          [tipX, tipY, tipZ],
+        ],
+        0.015 * scale,
+        0.008 * scale,
+        5,
+      ),
+    );
+    leaves.push(
+      createAngledBox(
+        tipX + sx * 0.08 * scale,
+        tipY + 0.02 * scale,
+        tipZ + czDir * 0.08 * scale,
+        0.22 * scale,
+        0.016 * scale,
+        0.3 * scale,
+        0.35 + (i % 3) * 0.12,
+        yaw,
+        0,
+        0.06 * scale,
+      ),
+    );
+  }
+  return { stone, wood: stems, foliage: leaves };
+}
+
+/**
+ * Cascading mezzanine/balcony trailing potted foliage softens architectural parapet edges.
+ */
+export function createTrailingBalconyVines({ cx, cy = 3.5, cz, span = 2.6, axis = "x", count = 5 }) {
+  const stone = [];
+  const foliage = [];
+  for (let i = 0; i < count; i++) {
+    const offset = count === 1 ? 0 : (i / (count - 1) - 0.5) * span;
+    const px = axis === "x" ? cx + offset : cx;
+    const pz = axis === "z" ? cz + offset : cz;
+    stone.push(
+      createRevolvedMesh(
+        [
+          [0.09, 0],
+          [0.14, 0.18],
+          [0.12, 0.2],
+          [0.0, 0.18],
+        ],
+        10,
+        px,
+        cy,
+        pz,
+      ),
+    );
+    for (let k = 0; k < 6; k++) {
+      const drop = 0.14 + k * 0.12;
+      const sway = Math.sin(k * 1.7 + i) * 0.07;
+      foliage.push(
+        createAngledBox(
+          px + (axis === "x" ? sway : 0.06),
+          cy + 0.13 - drop,
+          pz + (axis === "x" ? 0.09 : sway),
+          0.075,
+          0.012,
+          0.11,
+          0.85,
+          k * 0.9,
+          0,
+          0.005,
+        ),
+      );
+      if (k % 2 === 1) {
+        foliage.push(
+          createAngledBox(
+            px + (axis === "x" ? -sway * 0.8 : 0.08),
+            cy + 0.1 - drop,
+            pz + (axis === "x" ? 0.12 : -sway * 0.8),
+            0.065,
+            0.01,
+            0.095,
+            0.65,
+            -k * 0.7,
+            0.18,
+            0.004,
+          ),
+        );
+      }
+    }
+  }
+  return { stone, foliage };
+}
+
+/**
+ * Low architectural oak/teak library credenza console with stacked hardcover books & vessel.
+ */
+export function createBookshelfConsole({ cx, cy = 0.22, cz, w = 2.2, d = 0.42, h = 0.78, rotY = 0 }) {
+  const wood = [
+    createSmoothRoundedBox(0, h / 2, 0, w, 0.045, d, 0.01, 1),
+    createSmoothRoundedBox(0, h - 0.025, 0, w, 0.045, d, 0.01, 1),
+    createSmoothRoundedBox(0, 0.09, 0, w - 0.08, 0.045, d - 0.06, 0.01, 1),
+  ];
+  for (const sx of [-w * 0.46, 0, w * 0.46]) {
+    wood.push(createSmoothRoundedBox(sx, h * 0.5, 0, 0.045, h - 0.08, d - 0.04, 0.01, 1));
+  }
+  // Stacked hardcover books along shelf top & middle compartment
+  const upholstery = [];
+  for (let b = 0; b < 6; b++) {
+    upholstery.push(
+      createSmoothRoundedBox(-w * 0.34 + b * 0.046, h + 0.11, 0, 0.036, 0.22 + (b % 2) * 0.03, 0.18, 0.006, 1),
+    );
+  }
+  const stone = [
+    createRevolvedMesh(
+      [
+        [0.05, 0],
+        [0.11, 0.1],
+        [0.09, 0.22],
+        [0.04, 0.26],
+        [0.0, 0.24],
+      ],
+      12,
+      w * 0.28,
+      h,
+      0,
+    ),
+  ];
+  return {
+    wood: [transformGeo(mergeGeometriesToRaw(wood), cx, cy, cz, 0, rotY, 0)],
+    upholstery: [transformGeo(mergeGeometriesToRaw(upholstery), cx, cy, cz, 0, rotY, 0)],
+    stone: [transformGeo(mergeGeometriesToRaw(stone), cx, cy, cz, 0, rotY, 0)],
+  };
 }
 
 /**

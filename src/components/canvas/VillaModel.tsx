@@ -10,16 +10,33 @@ import {
   type ArchitecturalHotspot,
 } from "@/data/properties";
 import {
+  buildConstructibleAssembly,
+  CONSTRUCTION_CONFIG,
+  disposeConstructibleAssembly,
+  setConstructionUnbuiltInitialState,
+  updateConstructibleAssembly,
+  type ConstructibleAssembly,
+} from "./constructionAnimation";
+import {
+  createArchitecturalPlanTexture,
   createBrushedMetalRoughnessTexture,
+  createDustSpriteTexture,
+  createLinenWeaveTexture,
   createSunbeamAlphaTexture,
   createTeakGrainTexture,
   createWaterRippleTexture,
 } from "./proceduralMaterials";
 
 interface VillaModelProps {
+  villaId: string;
+  villaName: string;
   modelUrl: string;
   hotspots: ArchitecturalHotspot[];
   cutaway: boolean;
+  clayMode?: boolean;
+  arSpecsMode?: boolean;
+  introActive?: boolean;
+  replayIntroTriggerId?: number;
   wallFinishId: string;
   timberFinishId: string;
   solarHour: number;
@@ -32,6 +49,8 @@ interface VillaModelProps {
   isInsideView: boolean;
   scanTriggerId?: number;
   onSelectHotspot: (hotspot: ArchitecturalHotspot) => void;
+  onIntroStageChange?: (stage: number) => void;
+  onIntroComplete?: () => void;
   onSceneReady?: () => void;
 }
 
@@ -94,6 +113,216 @@ const SCAN_TARGET_MESHES = new Set([
   "UpperWindowFrame",
   "InteriorRooms",
 ]);
+
+function patchArchitecturalIntroShader(
+  mat: THREE.Material,
+  introUniforms: {
+    uIntroClayMix: { value: number };
+    uIntroWaveRadius: { value: number };
+    uIntroWaveOrigin: { value: THREE.Vector3 };
+  },
+  cacheKey: string,
+) {
+  mat.customProgramCacheKey = () => cacheKey;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uIntroClayMix = introUniforms.uIntroClayMix;
+    shader.uniforms.uIntroWaveRadius = introUniforms.uIntroWaveRadius;
+    shader.uniforms.uIntroWaveOrigin = introUniforms.uIntroWaveOrigin;
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vIntroWorldPos;
+        varying vec3 vIntroWorldNormal;`,
+      )
+      .replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        vIntroWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vIntroWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform float uIntroClayMix;
+        uniform float uIntroWaveRadius;
+        uniform vec3 uIntroWaveOrigin;
+        varying vec3 vIntroWorldPos;
+        varying vec3 vIntroWorldNormal;`,
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `#include <opaque_fragment>
+        if (uIntroClayMix > 0.004) {
+          vec3 nW = length(vIntroWorldNormal) > 0.001 ? normalize(vIntroWorldNormal) : vec3(0.0, 1.0, 0.0);
+          vec3 sunC = normalize(vec3(0.46, 0.74, 0.49));
+          float ndl = max(dot(nW, sunC), 0.0);
+          float hemiC = 0.5 + 0.5 * nW.y;
+          vec3 clayTone = vec3(0.84, 0.80, 0.72) * (0.34 + 0.46 * ndl + 0.22 * hemiC);
+          float shade = clamp(1.0 - (ndl * 0.72 + hemiC * 0.34), 0.0, 1.0);
+          vec2 hp = vIntroWorldPos.xz + vIntroWorldPos.xy * 0.68;
+          float fw = clamp(max(fwidth(hp.x + hp.y), 0.001) * 5.2, 0.015, 0.35);
+          float diagA = abs(fract((hp.x + hp.y) * 5.2) - 0.5);
+          float diagB = abs(fract((hp.x - hp.y) * 5.2) - 0.5);
+          float lineA = 1.0 - smoothstep(0.06, 0.06 + fw, diagA);
+          float lineB = 1.0 - smoothstep(0.06, 0.06 + fw, diagB);
+          float hatchMask = smoothstep(0.24, 0.54, shade) * lineA * 0.34 + smoothstep(0.56, 0.86, shade) * lineB * 0.32;
+          vec3 clayFinal = mix(clayTone, vec3(0.14, 0.12, 0.10), clamp(hatchMask, 0.0, 0.54));
+
+          float distW = length(vIntroWorldPos - uIntroWaveOrigin);
+          float waveEdge = distW - uIntroWaveRadius;
+          float revealWeight = 1.0 - smoothstep(-0.4, 0.45, waveEdge);
+          float kintsugiGlow = exp(-pow(waveEdge / 0.52, 2.0)) * step(0.02, uIntroClayMix) * step(uIntroWaveRadius, 22.0) * smoothstep(-2.0, -0.5, -uIntroWaveRadius + 24.0);
+          float showClay = clamp(uIntroClayMix * (1.0 - revealWeight), 0.0, 1.0);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, clayFinal, showClay);
+          gl_FragColor.rgb += vec3(1.18, 0.78, 0.24) * kintsugiGlow * 1.45;
+        }`,
+      );
+  };
+  mat.needsUpdate = true;
+}
+
+function SunlitDustMotes({
+  sprite,
+  intensity,
+}: {
+  sprite: THREE.Texture;
+  intensity: number;
+}) {
+  const pointsRef = useRef<THREE.Points>(null);
+  const count = 96;
+
+  const { positions, initialPositions, seeds } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const s = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      // Pseudo-random deterministic distribution across indoor-outdoor living volume
+      const a = Math.sin(i * 12.9898) * 43758.5453;
+      const b = Math.sin(i * 78.233) * 19341.123;
+      const c = Math.sin(i * 45.164) * 87123.321;
+      const rx = a - Math.floor(a);
+      const ry = b - Math.floor(b);
+      const rz = c - Math.floor(c);
+      pos[i * 3] = (rx - 0.5) * 10.8;
+      pos[i * 3 + 1] = 0.55 + ry * 4.6;
+      pos[i * 3 + 2] = (rz - 0.5) * 8.4;
+      s[i * 3] = rx * Math.PI * 2;
+      s[i * 3 + 1] = 0.22 + ry * 0.45;
+      s[i * 3 + 2] = rz * 0.6;
+    }
+    return { positions: pos, initialPositions: pos.slice(), seeds: s };
+  }, []);
+
+  useFrame((state) => {
+    const pts = pointsRef.current;
+    if (!pts) return;
+    const attr = pts.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const t = state.clock.elapsedTime;
+    for (let i = 0; i < count; i++) {
+      const phase = seeds[i * 3];
+      const spd = seeds[i * 3 + 1];
+      attr.setX(i, positions[i * 3] + Math.sin(t * spd + phase) * 0.16);
+      attr.setY(i, positions[i * 3 + 1] + Math.cos(t * spd * 0.72 + phase) * 0.14);
+      attr.setZ(i, positions[i * 3 + 2] + Math.sin(t * spd * 0.55 + phase * 1.3) * 0.14);
+    }
+    attr.needsUpdate = true;
+  });
+
+  if (intensity <= 0.01) return null;
+
+  return (
+    <points ref={pointsRef} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[initialPositions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        map={sprite}
+        size={0.11}
+        sizeAttenuation
+        transparent
+        opacity={0.48 * intensity}
+        color="#FFE2AD"
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+function ArcCaliperOverlay({
+  hotspots,
+  onSelectHotspot,
+}: {
+  hotspots: ArchitecturalHotspot[];
+  onSelectHotspot: (hotspot: ArchitecturalHotspot) => void;
+}) {
+  const { roofLineObj, heightLineObj, disposables } = useMemo(() => {
+    const roofPts = [
+      new THREE.Vector3(-7.1, 6.72, 3.65),
+      new THREE.Vector3(-7.1, 6.95, 3.65),
+      new THREE.Vector3(7.1, 6.95, 3.65),
+      new THREE.Vector3(7.1, 6.72, 3.65),
+    ];
+    const heightPts = [
+      new THREE.Vector3(6.85, 0.22, 3.65),
+      new THREE.Vector3(7.1, 0.22, 3.65),
+      new THREE.Vector3(7.1, 6.48, 3.65),
+      new THREE.Vector3(6.85, 6.48, 3.65),
+    ];
+    const rGeo = new THREE.BufferGeometry().setFromPoints(roofPts);
+    const hGeo = new THREE.BufferGeometry().setFromPoints(heightPts);
+    const rMat = new THREE.LineBasicMaterial({ color: "#E09338", transparent: true, opacity: 0.82 });
+    const hMat = new THREE.LineBasicMaterial({ color: "#7CE8FF", transparent: true, opacity: 0.76 });
+    return {
+      roofLineObj: new THREE.Line(rGeo, rMat),
+      heightLineObj: new THREE.Line(hGeo, hMat),
+      disposables: [rGeo, hGeo, rMat, hMat],
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      for (const d of disposables) {
+        d.dispose();
+      }
+    };
+  }, [disposables]);
+
+  return (
+    <group>
+      <primitive object={roofLineObj} />
+      <primitive object={heightLineObj} />
+      <Html position={[0, 6.62, 4.25]} center zIndexRange={[12, 0]}>
+        <div className="pointer-events-none whitespace-nowrap rounded border border-[#E09338]/55 bg-[#121317]/90 px-2 py-0.5 font-mono-tabular text-[10px] tracking-[0.1em] text-[#F6BA6F] uppercase shadow-lg">
+          14.20 m · Cantilever Envelope
+        </div>
+      </Html>
+      <Html position={[7.65, 3.45, 3.65]} center zIndexRange={[12, 0]}>
+        <div className="pointer-events-none whitespace-nowrap rounded border border-cyan-300/45 bg-[#121317]/90 px-2 py-0.5 font-mono-tabular text-[10px] tracking-[0.1em] text-cyan-200 uppercase shadow-lg">
+          +6.48 m Parapet
+        </div>
+      </Html>
+      {hotspots.slice(0, 3).map((spot) => (
+        <Html key={`ar-${spot.id}`} position={spot.position} center zIndexRange={[12, 0]}>
+          <button
+            type="button"
+            onClick={(ev) => {
+              ev.stopPropagation();
+              onSelectHotspot(spot);
+            }}
+            className="flex items-center gap-1.5 whitespace-nowrap rounded border border-white/25 bg-[#121317]/88 px-2 py-0.5 font-mono-tabular text-[10px] text-[#F4F0E8] shadow-md backdrop-blur-sm transition-colors hover:border-[#E09338]"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#E09338]" />
+            <span className="uppercase">{spot.dimensions.split("·")[0].trim()}</span>
+          </button>
+        </Html>
+      ))}
+    </group>
+  );
+}
 
 function ProximityPin({
   spot,
@@ -165,9 +394,15 @@ function ProximityPin({
 }
 
 export function VillaModel({
+  villaId,
+  villaName,
   modelUrl,
   hotspots,
   cutaway,
+  clayMode = false,
+  arSpecsMode = false,
+  introActive = false,
+  replayIntroTriggerId = 0,
   wallFinishId,
   timberFinishId,
   solarHour,
@@ -180,6 +415,8 @@ export function VillaModel({
   isInsideView,
   scanTriggerId = 0,
   onSelectHotspot,
+  onIntroStageChange,
+  onIntroComplete,
   onSceneReady,
 }: VillaModelProps) {
   const gltf = useGLTF(modelUrl, "/draco/");
@@ -191,7 +428,22 @@ export function VillaModel({
   const roofMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const emissiveMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const beamGroupRef = useRef<THREE.Group>(null);
+  const planMeshRef = useRef<THREE.Mesh>(null);
+  const constructionMountRef = useRef<THREE.Group>(null);
+  const constructionAssemblyRef = useRef<ConstructibleAssembly | null>(null);
+  const constructionElapsedSecRef = useRef<number>(0);
+  const lastReportedPhaseRef = useRef<number>(0);
+  const completeReportedRef = useRef<boolean>(false);
+  const reducedMotionRef = useRef<boolean>(false);
+  const initialBuildPendingRef = useRef<boolean>(introActive);
+  const onIntroStageChangeRef = useRef(onIntroStageChange);
+  const onIntroCompleteRef = useRef(onIntroComplete);
+  const onSceneReadyRef = useRef(onSceneReady);
+  onIntroStageChangeRef.current = onIntroStageChange;
+  onIntroCompleteRef.current = onIntroComplete;
+  onSceneReadyRef.current = onSceneReady;
   const scanEdgesRef = useRef<THREE.LineSegments[]>([]);
+  const clayEdgesRef = useRef<THREE.LineSegments[]>([]);
   const scanActiveRef = useRef(false);
   const scanElapsedRef = useRef(0);
   const prevScanTriggerRef = useRef(scanTriggerId);
@@ -199,6 +451,92 @@ export function VillaModel({
 
   const highResMaps = !isMobile;
   const anisotropy = isMobile ? 2 : 8;
+
+  const introUniforms = useMemo(
+    () => ({
+      uIntroClayMix: { value: clayMode ? 1.0 : 0.0 },
+      uIntroWaveRadius: { value: clayMode ? -5.0 : 28.0 },
+      uIntroWaveOrigin: { value: new THREE.Vector3(0, 0.4, 3.2) },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const planUniforms = useMemo(
+    () => ({
+      uPlanMap: { value: null as THREE.Texture | null },
+      uPlanDraw: { value: introActive ? 0.0 : 1.0 },
+      uPlanOpacity: { value: introActive ? 1.0 : 0.0 },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  // Sync reduced-motion media query with full listener cleanup
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      reducedMotionRef.current = mq.matches;
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const clayEdgeMat = useMemo(
+    () =>
+      new THREE.LineBasicMaterial({
+        color: "#1B1815",
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      }),
+    [],
+  );
+
+  const planShaderMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: planUniforms,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uPlanMap;
+          uniform float uPlanDraw;
+          uniform float uPlanOpacity;
+          varying vec2 vUv;
+          void main() {
+            if (uPlanOpacity <= 0.004) discard;
+            vec4 texel = texture2D(uPlanMap, vUv);
+            // Wet-ink diagonal sweep across architectural sheet with organic bristle noise
+            float diag = (vUv.x * 0.62 + (1.0 - vUv.y) * 0.38);
+            float grain = sin(vUv.x * 92.0) * cos(vUv.y * 86.0) * 0.025;
+            float wipe = 1.0 - smoothstep(uPlanDraw - 0.14, uPlanDraw + 0.02, diag + grain);
+            float edgeFeather =
+              smoothstep(0.0, 0.06, vUv.x) *
+              smoothstep(0.0, 0.06, 1.0 - vUv.x) *
+              smoothstep(0.0, 0.06, vUv.y) *
+              smoothstep(0.0, 0.06, 1.0 - vUv.y);
+            float alpha = uPlanOpacity * edgeFeather * (0.28 + 0.72 * wipe);
+            if (alpha <= 0.004) discard;
+            // Warm cream sheet fades toward ink markings along active reveal crest
+            float crest = exp(-pow((diag + grain - uPlanDraw) / 0.045, 2.0));
+            vec3 col = mix(vec3(0.91, 0.88, 0.81), texel.rgb, wipe);
+            col = mix(col, vec3(0.74, 0.48, 0.18), crest * 0.25);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+      }),
+    [planUniforms],
+  );
 
   const waterUniforms = useMemo(
     () => ({
@@ -275,9 +613,16 @@ export function VillaModel({
       brushedMetalRough: createBrushedMetalRoughnessTexture(highResMaps),
       teakGrainBump: createTeakGrainTexture(highResMaps),
       sunbeamAlpha: createSunbeamAlphaTexture(),
+      linenWeave: createLinenWeaveTexture(highResMaps),
+      dustSprite: createDustSpriteTexture(),
+      blueprintPlan: createArchitecturalPlanTexture(villaId, villaName),
     }),
-    [highResMaps],
+    [highResMaps, villaId, villaName],
   );
+
+  useEffect(() => {
+    planUniforms.uPlanMap.value = proceduralAssets.blueprintPlan;
+  }, [proceduralAssets.blueprintPlan, planUniforms]);
 
   // Sync live sun direction and color to coastal water shader uniforms
   useEffect(() => {
@@ -314,7 +659,18 @@ export function VillaModel({
     return () => window.clearTimeout(timer);
   }, [modelUrl]);
 
-  const villaScene = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
+  const villaScene = useMemo(() => {
+    const cloned = gltf.scene.clone(true);
+    // Synchronously hide authored meshes before first paint when construction starts unbuilt
+    if (initialBuildPendingRef.current) {
+      cloned.traverse((obj) => {
+        if (obj instanceof THREE.Mesh && obj.name !== "DistantHeadland") {
+          obj.visible = false;
+        }
+      });
+    }
+    return cloned;
+  }, [gltf.scene]);
 
   useEffect(() => {
     roofRef.current = null;
@@ -324,6 +680,7 @@ export function VillaModel({
     roofMatRef.current = null;
     emissiveMatRef.current = null;
     scanEdgesRef.current = [];
+    clayEdgesRef.current = [];
 
     const scanEdgeMat = new THREE.ShaderMaterial({
       uniforms: scanUniforms,
@@ -361,6 +718,7 @@ export function VillaModel({
     });
 
     const createdEdges: Array<{ seg: THREE.LineSegments; parent: THREE.Object3D }> = [];
+    const createdMaterials: THREE.Material[] = [];
 
     villaScene.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
@@ -371,7 +729,7 @@ export function VillaModel({
         obj.name !== "WarmEmissive";
       obj.receiveShadow = obj.name !== "WarmEmissive";
 
-      // Attach cached architectural wireframe survey edges to primary architectural meshes
+      // Attach cached architectural wireframe survey edges & 42° ink creases for Clay Study
       if (SCAN_TARGET_MESHES.has(obj.name)) {
         const edgeGeo = new THREE.EdgesGeometry(obj.geometry, 32);
         const edgeLines = new THREE.LineSegments(edgeGeo, scanEdgeMat);
@@ -381,6 +739,15 @@ export function VillaModel({
         obj.add(edgeLines);
         scanEdgesRef.current.push(edgeLines);
         createdEdges.push({ seg: edgeLines, parent: obj });
+
+        const clayGeo = new THREE.EdgesGeometry(obj.geometry, 42);
+        const clayLines = new THREE.LineSegments(clayGeo, clayEdgeMat);
+        clayLines.visible = false;
+        clayLines.frustumCulled = false;
+        clayLines.raycast = () => {};
+        obj.add(clayLines);
+        clayEdgesRef.current.push(clayLines);
+        createdEdges.push({ seg: clayLines, parent: obj });
       }
 
       const hasVertexColors = Boolean(obj.geometry.getAttribute("color"));
@@ -474,6 +841,7 @@ export function VillaModel({
           };
 
           waterMatRef.current = waterMat;
+          createdMaterials.push(waterMat);
           obj.material = waterMat;
           return;
         }
@@ -494,6 +862,7 @@ export function VillaModel({
             depthWrite: false,
             side: THREE.DoubleSide,
           });
+          createdMaterials.push(glassMat);
           obj.material = glassMat;
           return;
         }
@@ -512,6 +881,8 @@ export function VillaModel({
             vertexColors: hasVertexColors,
           });
           bronzeMat.needsUpdate = true;
+          patchArchitecturalIntroShader(bronzeMat, introUniforms, `maren-intro-${obj.name}`);
+          createdMaterials.push(bronzeMat);
           obj.material = bronzeMat;
           return;
         }
@@ -534,6 +905,8 @@ export function VillaModel({
             vertexColors: hasVertexColors,
           });
           teakMatRef.current = woodMat;
+          patchArchitecturalIntroShader(woodMat, introUniforms, "maren-intro-teak");
+          createdMaterials.push(woodMat);
           obj.material = woodMat;
           return;
         }
@@ -554,6 +927,24 @@ export function VillaModel({
           cloned.normalScale.set(0.44, 0.44);
           cloned.color.set("#F4ECE2");
           cloned.roughness = 0.68;
+        } else if (obj.name === "InteriorFurnishings") {
+          if (proceduralAssets.linenWeave) {
+            cloned.bumpMap = proceduralAssets.linenWeave;
+            cloned.bumpScale = 0.018;
+          }
+          cloned.color.set("#EBE3D5");
+          cloned.roughness = 0.88;
+          cloned.metalness = 0.0;
+          cloned.envMapIntensity = isMobile ? 0.55 : 0.72;
+        } else if (obj.name === "InteriorRugs") {
+          if (proceduralAssets.linenWeave) {
+            cloned.bumpMap = proceduralAssets.linenWeave;
+            cloned.bumpScale = 0.026;
+          }
+          cloned.color.set("#DED4C4");
+          cloned.roughness = 0.94;
+          cloned.metalness = 0.0;
+          cloned.envMapIntensity = 0.42;
         } else if (obj.name === "Roof") {
           cloned.normalMap = pbrMaps.plasterNor;
           cloned.normalScale.set(0.28, 0.28);
@@ -593,23 +984,46 @@ export function VillaModel({
           emissiveMatRef.current = cloned;
         }
 
+        if (obj.name !== "WarmEmissive" && obj.name !== "DistantHeadland") {
+          patchArchitecturalIntroShader(cloned, introUniforms, `maren-intro-${obj.name}`);
+        }
         cloned.needsUpdate = true;
+        createdMaterials.push(cloned);
         obj.material = cloned;
       }
     });
 
-    onSceneReady?.();
+    // Build phase-ordered sub-parts AFTER Blender PBR materials & shadows are configured
+    const assembly = buildConstructibleAssembly(villaScene);
+    constructionAssemblyRef.current = assembly;
+    const mount = constructionMountRef.current;
+    if (mount) {
+      mount.clear();
+      mount.add(assembly.group);
+    }
+
+    onSceneReadyRef.current?.();
 
     return () => {
+      if (mount) mount.clear();
+      disposeConstructibleAssembly(assembly);
+      constructionAssemblyRef.current = null;
+
       for (const { seg, parent } of createdEdges) {
         parent.remove(seg);
         seg.geometry.dispose();
+      }
+      for (const mat of createdMaterials) {
+        mat.dispose();
       }
       scanEdgeMat.dispose();
       proceduralAssets.waterNormal?.dispose();
       proceduralAssets.brushedMetalRough?.dispose();
       proceduralAssets.teakGrainBump?.dispose();
       proceduralAssets.sunbeamAlpha?.dispose();
+      proceduralAssets.linenWeave?.dispose();
+      proceduralAssets.dustSprite?.dispose();
+      proceduralAssets.blueprintPlan?.dispose();
     };
   }, [
     villaScene,
@@ -617,9 +1031,35 @@ export function VillaModel({
     proceduralAssets,
     waterUniforms,
     scanUniforms,
+    introUniforms,
+    clayEdgeMat,
     isMobile,
-    onSceneReady,
   ]);
+
+  // Reset and start staged rebuild timer strictly when villa mounts, switches, or replay is triggered
+  useEffect(() => {
+    const assembly = constructionAssemblyRef.current;
+    if (!assembly) return;
+
+    if (introActive) {
+      setConstructionUnbuiltInitialState(assembly);
+      constructionElapsedSecRef.current = 0;
+      lastReportedPhaseRef.current = 1;
+      completeReportedRef.current = false;
+      onIntroStageChangeRef.current?.(1);
+    } else {
+      updateConstructibleAssembly(assembly, CONSTRUCTION_CONFIG.totalDurationSec + 1, false);
+      constructionElapsedSecRef.current = CONSTRUCTION_CONFIG.totalDurationSec + 1;
+      completeReportedRef.current = true;
+    }
+  }, [villaScene, introActive, replayIntroTriggerId]);
+
+  useEffect(() => {
+    return () => {
+      clayEdgeMat.dispose();
+      planShaderMat.dispose();
+    };
+  }, [clayEdgeMat, planShaderMat]);
 
   // Apply chosen architectural finishes live onto ExteriorWalls, Roof, TeakCladding
   useEffect(() => {
@@ -718,29 +1158,90 @@ export function VillaModel({
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
+    const assembly = constructionAssemblyRef.current;
+
+    if (introActive && assembly) {
+      const reduced = reducedMotionRef.current;
+      // Clamp normal build spikes (e.g. shader compile stalls) so phases never skip; let reduced motion complete swiftly
+      constructionElapsedSecRef.current += reduced
+        ? Math.min(delta, 0.5)
+        : Math.min(delta, 0.085);
+      const elapsedSec = constructionElapsedSecRef.current;
+
+      // Ground blueprint sheet gently illuminates Phase 1 foundation & dissolves away cleanly
+      if (!reduced) {
+        planUniforms.uPlanDraw.value = THREE.MathUtils.clamp(0.35 + elapsedSec / 0.65, 0.35, 1.15);
+        const fadeOut = 1 - THREE.MathUtils.smoothstep(elapsedSec, 1.45, 2.35);
+        planUniforms.uPlanOpacity.value = fadeOut * 0.92;
+        if (planMeshRef.current) {
+          planMeshRef.current.visible = fadeOut > 0.005;
+        }
+      } else if (planMeshRef.current) {
+        planMeshRef.current.visible = false;
+        planUniforms.uPlanOpacity.value = 0;
+      }
+
+      const buildState = updateConstructibleAssembly(assembly, elapsedSec, reduced);
+      if (buildState.activePhaseId !== lastReportedPhaseRef.current) {
+        lastReportedPhaseRef.current = buildState.activePhaseId;
+        onIntroStageChangeRef.current?.(buildState.activePhaseId);
+      }
+
+      if (buildState.complete && !completeReportedRef.current) {
+        completeReportedRef.current = true;
+        onIntroCompleteRef.current?.();
+      }
+    } else {
+      if (planMeshRef.current && planMeshRef.current.visible) {
+        planMeshRef.current.visible = false;
+        planUniforms.uPlanOpacity.value = 0;
+      }
+      if (assembly && !completeReportedRef.current) {
+        updateConstructibleAssembly(assembly, CONSTRUCTION_CONFIG.totalDurationSec + 1, false);
+        completeReportedRef.current = true;
+      }
+
+      if (roofRef.current && roofMatRef.current) {
+        const targetY = cutaway ? 4.3 : 0;
+        const targetOpacity = cutaway ? 0.28 : 1;
+        roofRef.current.position.y = THREE.MathUtils.damp(
+          roofRef.current.position.y,
+          targetY,
+          4.8,
+          dt,
+        );
+        roofMatRef.current.opacity = THREE.MathUtils.damp(
+          roofMatRef.current.opacity,
+          targetOpacity,
+          5.2,
+          dt,
+        );
+      }
+    }
+
+    // Optional studio Clay Study overlay works smoothly anytime without blocking construction
+    const targetClay = clayMode ? 1.0 : 0.0;
+    introUniforms.uIntroClayMix.value = THREE.MathUtils.damp(
+      introUniforms.uIntroClayMix.value,
+      targetClay,
+      6.5,
+      dt,
+    );
+    introUniforms.uIntroWaveRadius.value = clayMode ? -5.0 : 28.0;
+
+    // Modulate 42° crisp pen crease lines alongside Clay Study mode
+    const clayEdgeVis = introUniforms.uIntroClayMix.value;
+    const showClayEdges = clayEdgeVis > 0.015;
+    clayEdgeMat.opacity = clayEdgeVis * 0.34;
+    for (const seg of clayEdgesRef.current) {
+      seg.visible = showClayEdges;
+    }
 
     if (rootGroupRef.current) {
       rootGroupRef.current.rotation.y = THREE.MathUtils.damp(
         rootGroupRef.current.rotation.y,
         targetYaw,
         4.2,
-        dt,
-      );
-    }
-
-    if (roofRef.current && roofMatRef.current) {
-      const targetY = cutaway ? 4.3 : 0;
-      const targetOpacity = cutaway ? 0.28 : 1;
-      roofRef.current.position.y = THREE.MathUtils.damp(
-        roofRef.current.position.y,
-        targetY,
-        4.8,
-        dt,
-      );
-      roofMatRef.current.opacity = THREE.MathUtils.damp(
-        roofMatRef.current.opacity,
-        targetOpacity,
-        5.2,
         dt,
       );
     }
@@ -813,11 +1314,14 @@ export function VillaModel({
   }, [solarHour]);
 
   const sunbeamOpacity = useMemo(() => {
-    if (isInsideView || solarHour > 18.5 || solarHour < 9.0) return 0;
-    // Peak golden-hour sun shafts between 16:00 and 18:10
+    if (clayMode || solarHour > 18.6 || solarHour < 9.0) return 0;
+    // Soft sun shafts visible outdoors AND inside living rooms
+    if (isInsideView) {
+      return solarHour >= 15.8 && solarHour <= 18.2 ? 0.16 : 0.09;
+    }
     if (solarHour >= 15.8 && solarHour <= 18.2) return 0.24;
     return 0.14;
-  }, [isInsideView, solarHour]);
+  }, [clayMode, isInsideView, solarHour]);
 
   useEffect(() => {
     if (rootGroupRef.current) {
@@ -827,12 +1331,39 @@ export function VillaModel({
 
   return (
     <group ref={rootGroupRef} rotation={[0, targetYaw, 0]}>
+      {/* 1:1 Archival Vellum Blueprint Sheet for Act 1 Overhead Reveal */}
+      <mesh
+        ref={planMeshRef}
+        position={[0, 0.255, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        visible={introActive}
+        material={planShaderMat}
+      >
+        <planeGeometry args={[21, 21]} />
+      </mesh>
+
       <primitive
         object={villaScene}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
         onClick={handleClick}
       />
+
+      {/* Staged 6-Phase Construction Sub-Assembly */}
+      <group ref={constructionMountRef} />
+
+      {/* Ambient Floating Sunlit Dust Motes */}
+      {!isMobile && !clayMode && proceduralAssets.dustSprite && (
+        <SunlitDustMotes
+          sprite={proceduralAssets.dustSprite}
+          intensity={solarHour >= 9 && solarHour <= 18.8 ? 1 : 0.4}
+        />
+      )}
+
+      {/* Spatial AR Measurement Calipers & Dimension Brackets */}
+      {arSpecsMode && !introActive && (
+        <ArcCaliperOverlay hotspots={hotspots} onSelectHotspot={onSelectHotspot} />
+      )}
 
       {/* Feathered multi-shaft crepuscular sunbeams slicing beneath cantilevered roof */}
       {sunbeamOpacity > 0 && proceduralAssets.sunbeamAlpha && (

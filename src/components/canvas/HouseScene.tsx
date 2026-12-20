@@ -27,6 +27,7 @@ import {
   type VillaDoorwayWaypoints,
 } from "@/data/properties";
 import { VillaModel } from "./VillaModel";
+import { CONSTRUCTION_CONFIG } from "./constructionAnimation";
 
 export interface HouseSceneProps {
   selectedUnitId: string;
@@ -34,6 +35,10 @@ export interface HouseSceneProps {
   scrollProgress: number;
   freeExplore: boolean;
   cutaway: boolean;
+  clayMode?: boolean;
+  arSpecsMode?: boolean;
+  introActive?: boolean;
+  replayIntroTriggerId?: number;
   masterplanMode?: boolean;
   terraceHorizonMode?: boolean;
   wallFinishId: string;
@@ -49,6 +54,8 @@ export interface HouseSceneProps {
   onSelectHotspot: (hotspot: ArchitecturalHotspot) => void;
   onSelectPlot?: (unitId: string) => void;
   onUserOrbitStart?: () => void;
+  onIntroStageChange?: (stage: number) => void;
+  onIntroComplete?: () => void;
   onProgressChange?: (state: { active: boolean; progress: number }) => void;
   onSceneReady?: () => void;
 }
@@ -66,6 +73,8 @@ interface CameraRigProps {
   freeExplore: boolean;
   masterplanMode?: boolean;
   terraceHorizonMode?: boolean;
+  introActive?: boolean;
+  replayIntroTriggerId?: number;
   unitYawRad: number;
   activeHotspot: ArchitecturalHotspot | null;
   activeInsideView: InsideViewPreset | null;
@@ -128,6 +137,8 @@ function CameraRig({
   freeExplore,
   masterplanMode = false,
   terraceHorizonMode = false,
+  introActive = false,
+  replayIntroTriggerId = 0,
   unitYawRad,
   activeHotspot,
   activeInsideView,
@@ -138,6 +149,9 @@ function CameraRig({
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const desiredPos = useMemo(() => new THREE.Vector3(14.5, 6.2, 16.5), []);
   const desiredTarget = useMemo(() => new THREE.Vector3(0, 2.3, 0.5), []);
+  const driftOffsetVec = useMemo(() => new THREE.Vector3(), []);
+  const introCameraStartMsRef = useRef<number | null>(null);
+  const userOrbitedDuringIntroRef = useRef(false);
 
   const waypointsRef = useRef<FlightWaypoint[]>([]);
   const isFlyingRef = useRef(false);
@@ -255,6 +269,11 @@ function CameraRig({
     isFlyingRef.current = true;
   }, [villaId, doorwayWaypoints, activeInsideView, insideFlightId, unitYawRad, camera]);
 
+  useEffect(() => {
+    introCameraStartMsRef.current = introActive ? performance.now() : null;
+    userOrbitedDuringIntroRef.current = false;
+  }, [introActive, villaId, replayIntroTriggerId]);
+
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
     const aspect = size.width / Math.max(size.height, 1);
@@ -301,9 +320,10 @@ function CameraRig({
       return;
     }
 
-    // 2. When arrived inside or user enabled OrbitControls, keep floor safe & let user orbit
+    // 2. When user drags/zooms (including mid-construction!), hands off cleanly without fighting
     const userControlsCamera =
       freeExplore ||
+      (introActive && userOrbitedDuringIntroRef.current) ||
       (Boolean(activeInsideView) && arrivedInsideRef.current && !activeHotspot && !terraceHorizonMode && !masterplanMode);
 
     if (!userControlsCamera) {
@@ -323,6 +343,24 @@ function CameraRig({
         if (isPortrait) {
           const offset = desiredPos.clone().sub(desiredTarget).multiplyScalar(1.45);
           desiredTarget.y -= 2.2;
+          desiredPos.copy(desiredTarget).add(offset);
+        }
+      } else if (introActive && CONSTRUCTION_CONFIG.subtleCameraDrift.enabled) {
+        const elapsed =
+          introCameraStartMsRef.current !== null
+            ? (performance.now() - introCameraStartMsRef.current) / 1000
+            : 0;
+        const frac = THREE.MathUtils.clamp(elapsed / CONSTRUCTION_CONFIG.totalDurationSec, 0, 1);
+        const driftYaw =
+          Math.sin(frac * Math.PI) * CONSTRUCTION_CONFIG.subtleCameraDrift.yawAmplitudeRad;
+        const base = lerpCameraAlongChapters(0, chapters, unitYawRad);
+        driftOffsetVec.copy(base.pos).sub(base.target).applyAxisAngle(UP_AXIS, driftYaw);
+        desiredTarget.copy(base.target);
+        desiredPos.copy(base.target).add(driftOffsetVec);
+        if (isPortrait) {
+          const offset = desiredPos.clone().sub(desiredTarget).multiplyScalar(1.62);
+          offset.y += 4.0;
+          desiredTarget.y -= 4.2;
           desiredPos.copy(desiredTarget).add(offset);
         }
       } else {
@@ -366,7 +404,10 @@ function CameraRig({
     }
   });
 
-  const orbitEnabled = freeExplore || (Boolean(activeInsideView) && !isFlyingRef.current);
+  const orbitEnabled =
+    freeExplore ||
+    (introActive && CONSTRUCTION_CONFIG.allowOrbitDuringConstruction) ||
+    (Boolean(activeInsideView) && !isFlyingRef.current);
 
   return (
     <OrbitControls
@@ -383,6 +424,7 @@ function CameraRig({
       onStart={() => {
         isFlyingRef.current = false;
         arrivedInsideRef.current = true;
+        userOrbitedDuringIntroRef.current = true;
         onUserOrbitStart?.();
       }}
     />
@@ -741,6 +783,10 @@ export default function HouseScene({
   scrollProgress,
   freeExplore,
   cutaway,
+  clayMode = false,
+  arSpecsMode = false,
+  introActive = false,
+  replayIntroTriggerId = 0,
   masterplanMode = false,
   terraceHorizonMode = false,
   wallFinishId,
@@ -756,11 +802,17 @@ export default function HouseScene({
   onSelectHotspot,
   onSelectPlot,
   onUserOrbitStart,
+  onIntroStageChange,
+  onIntroComplete,
   onProgressChange,
   onSceneReady,
 }: HouseSceneProps) {
   const villaConfig = useMemo(
     () => getVillaArchitectureConfig(selectedUnitId),
+    [selectedUnitId],
+  );
+  const selectedUnit = useMemo(
+    () => VILLA_UNITS.find((u) => u.id === selectedUnitId) ?? VILLA_UNITS[3],
     [selectedUnitId],
   );
   const atmo = useMemo(() => computeSolarAtmosphere(solarHour), [solarHour]);
@@ -860,9 +912,15 @@ export default function HouseScene({
 
         <VillaModel
           key={villaConfig.id}
+          villaId={villaConfig.id}
+          villaName={selectedUnit.name}
           modelUrl={villaConfig.modelUrl}
           hotspots={villaConfig.hotspots}
           cutaway={cutaway}
+          clayMode={clayMode}
+          arSpecsMode={arSpecsMode}
+          introActive={introActive}
+          replayIntroTriggerId={replayIntroTriggerId}
           wallFinishId={wallFinishId}
           timberFinishId={timberFinishId}
           solarHour={solarHour}
@@ -875,6 +933,8 @@ export default function HouseScene({
           isInsideView={Boolean(activeInsideView)}
           scanTriggerId={scanTriggerId}
           onSelectHotspot={onSelectHotspot}
+          onIntroStageChange={onIntroStageChange}
+          onIntroComplete={onIntroComplete}
           onSceneReady={onSceneReady}
         />
 
@@ -912,6 +972,8 @@ export default function HouseScene({
         freeExplore={freeExplore}
         masterplanMode={masterplanMode}
         terraceHorizonMode={terraceHorizonMode}
+        introActive={introActive}
+        replayIntroTriggerId={replayIntroTriggerId}
         unitYawRad={unitYawRad}
         activeHotspot={activeHotspot}
         activeInsideView={activeInsideView}

@@ -12,8 +12,11 @@ import {
   Layers,
   Map as MapIcon,
   Minus,
+  PenTool,
+  Play,
   Plus,
   RotateCcw,
+  Ruler,
   ScanLine,
   Sun,
   X,
@@ -26,6 +29,10 @@ import {
   type ArchitecturalHotspot,
   type InsideViewPreset,
 } from "@/data/properties";
+import {
+  CONSTRUCTION_CONFIG,
+  ORDERED_CONSTRUCTION_PHASES,
+} from "@/components/canvas/constructionAnimation";
 import {
   getVillaMediaEntry,
   VILLA_MEDIA_ENTRIES,
@@ -564,6 +571,15 @@ export function DaylightStage({
     setInternalViewMode(mode);
     onChangeViewMode?.(mode);
   };
+  const prevViewModeRef = useRef(viewMode);
+  useEffect(() => {
+    if (viewMode === "3d" && prevViewModeRef.current !== "3d" && !requestedHotspotId) {
+      setIntroStage(1);
+      setIntroActive(true);
+      setReplayIntroTriggerId((n) => n + 1);
+    }
+    prevViewModeRef.current = viewMode;
+  }, [viewMode, requestedHotspotId]);
 
   const [activeVideoId, setActiveVideoId] =
     useState<VillaVideoTabId>("arrival");
@@ -576,6 +592,11 @@ export function DaylightStage({
   const [masterplanMode, setMasterplanMode] = useState(false);
   const [terraceHorizonMode, setTerraceHorizonMode] = useState(false);
   const [cutawayOverride, setCutawayOverride] = useState<boolean | null>(null);
+  const [clayMode, setClayMode] = useState(false);
+  const [arSpecsMode, setArSpecsMode] = useState(false);
+  const [introActive, setIntroActive] = useState(true);
+  const [introStage, setIntroStage] = useState(1);
+  const [replayIntroTriggerId, setReplayIntroTriggerId] = useState(0);
   const [solarOverride, setSolarOverride] = useState<number | null>(null);
   const [showAllPins, setShowAllPins] = useState(false);
   const [activeHotspot, setActiveHotspot] =
@@ -638,6 +659,7 @@ export function DaylightStage({
     if (!match) return;
     setInternalViewMode("3d");
     onChangeViewMode?.("3d");
+    setIntroActive(false);
     setActiveInsideView(null);
     setActiveHotspot(match);
     setShowAllPins(true);
@@ -686,6 +708,7 @@ export function DaylightStage({
   const solarReadout = formatSolarClock(solarHour);
 
   const jumpToChapter = (index: number) => {
+    setIntroActive(false);
     setFreeExplore(false);
     setMasterplanMode(false);
     setTerraceHorizonMode(false);
@@ -709,6 +732,7 @@ export function DaylightStage({
   };
 
   const handleSelectHotspot = (hotspot: ArchitecturalHotspot) => {
+    setIntroActive(false);
     setActiveInsideView(null);
     setMasterplanMode(false);
     setTerraceHorizonMode(false);
@@ -721,15 +745,26 @@ export function DaylightStage({
   };
 
   const handleSelectResidence = (unitId: string) => {
+    const isSameVilla = unitId === selectedUnit.id;
+    if (isSameVilla && !CONSTRUCTION_CONFIG.replayOnSameVillaClick) {
+      return;
+    }
     setActiveHotspot(null);
     setActiveInsideView(null);
     setTerraceHorizonMode(false);
     setCutawayOverride(null);
     setFreeExplore(false);
-    onSelectUnit(unitId);
+    setMasterplanMode(false);
+    setIntroStage(1);
+    setIntroActive(true);
+    setReplayIntroTriggerId((n) => n + 1);
+    if (!isSameVilla) {
+      onSelectUnit(unitId);
+    }
   };
 
   const handleEnterInsideView = (view: InsideViewPreset) => {
+    setIntroActive(false);
     setActiveHotspot(null);
     setMasterplanMode(false);
     setTerraceHorizonMode(false);
@@ -739,7 +774,20 @@ export function DaylightStage({
     setInsideFlightId((n) => n + 1);
   };
 
+  const handleReplayIntro = () => {
+    setActiveHotspot(null);
+    setActiveInsideView(null);
+    setMasterplanMode(false);
+    setTerraceHorizonMode(false);
+    setFreeExplore(false);
+    setCutawayOverride(false);
+    setIntroStage(1);
+    setIntroActive(true);
+    setReplayIntroTriggerId((n) => n + 1);
+  };
+
   const resetCameraToScroll = () => {
+    setIntroActive(false);
     setActiveHotspot(null);
     setActiveInsideView(null);
     setMasterplanMode(false);
@@ -779,6 +827,10 @@ export function DaylightStage({
             scrollProgress={scrollProgress}
             freeExplore={freeExplore}
             cutaway={cutaway}
+            clayMode={clayMode}
+            arSpecsMode={arSpecsMode}
+            introActive={introActive}
+            replayIntroTriggerId={replayIntroTriggerId}
             masterplanMode={masterplanMode}
             terraceHorizonMode={terraceHorizonMode}
             wallFinishId={wallFinishId}
@@ -791,6 +843,9 @@ export function DaylightStage({
             scanTriggerId={scanTriggerId}
             showAllPins={showAllPins}
             onSelectHotspot={handleSelectHotspot}
+            onUserOrbitStart={() => setFreeExplore(true)}
+            onIntroStageChange={(stage) => setIntroStage(stage)}
+            onIntroComplete={() => setIntroActive(false)}
             onSelectPlot={(unitId) => {
               onSelectUnit(unitId);
               setMasterplanMode(false);
@@ -808,7 +863,7 @@ export function DaylightStage({
         <div className="pointer-events-none absolute inset-0 z-30 mx-auto flex max-w-[1440px] flex-col justify-between px-4 pt-20 pb-4 sm:px-6 sm:pt-22 sm:pb-6 md:px-10 md:pb-9">
           {/* Top Bar: Chapters / Video Tabs · 3D Inside · Villa I–IV Switcher · Video / 3D View Toggle */}
           <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2">
-            {/* Tab Pills: Video View (Arrival / Aperture / Interior) vs 3D View (Arrival / Aperture / Section / Lagoon) */}
+            {/* Tab Pills: Video View vs Active Intro Act Pill vs 3D Chapters */}
             {viewMode === "video" ? (
               <div
                 role="tablist"
@@ -833,6 +888,45 @@ export function DaylightStage({
                     </button>
                   );
                 })}
+              </div>
+            ) : introActive ? (
+              <div
+                aria-live="polite"
+                className="liquid-glass-pill inline-flex flex-wrap items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[#F4F0E8] shadow-xl"
+              >
+                <span className="font-mono-tabular text-[11px] font-semibold tracking-[0.06em] text-[var(--sun-amber-bright)]">
+                  0{introStage}/06 ·{" "}
+                  {(
+                    ORDERED_CONSTRUCTION_PHASES.find((p) => p.id === introStage) ??
+                    ORDERED_CONSTRUCTION_PHASES[0]
+                  ).label}
+                </span>
+                <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
+                  {ORDERED_CONSTRUCTION_PHASES.map((phase) => {
+                    const isNow = introStage === phase.id;
+                    const isDone = introStage > phase.id;
+                    return (
+                      <span
+                        key={phase.id}
+                        title={`0${phase.id} · ${phase.label}`}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          isNow
+                            ? "w-5 bg-[var(--sun-amber-bright)]"
+                            : isDone
+                              ? "w-2.5 bg-[#EAE4D8]/80"
+                              : "w-2.5 bg-white/20"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIntroActive(false)}
+                  className="ml-0.5 rounded-full border border-white/20 px-2.5 py-0.5 text-[11px] font-medium text-[#F4F0E8] transition-colors hover:border-[#E09338] hover:text-white"
+                >
+                  Skip
+                </button>
               </div>
             ) : (
               <div
@@ -868,6 +962,7 @@ export function DaylightStage({
                   role="tab"
                   aria-selected={masterplanMode}
                   onClick={() => {
+                    setIntroActive(false);
                     setActiveHotspot(null);
                     setActiveInsideView(null);
                     setTerraceHorizonMode(false);
@@ -886,8 +981,8 @@ export function DaylightStage({
               </div>
             )}
 
-            {/* Center 3D-Only Navigation: Inside Room Fly-Throughs */}
-            {viewMode === "3d" && (
+            {/* Center 3D-Only Navigation: Inside Room Fly-Throughs (hidden cleanly during Intro reveal) */}
+            {viewMode === "3d" && !introActive && (
               <div
                 role="group"
                 aria-label="Fly inside architectural rooms"
@@ -931,8 +1026,8 @@ export function DaylightStage({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => handleSelectResidence(villa.id)}
-                    className={`rounded-full px-2 py-1 text-xs font-medium transition-colors duration-200 sm:px-2.5 ${isSelected
-                        ? "bg-[#F4F0E8] text-[#16171A]"
+                    className={`rounded-full px-2 py-1 text-xs font-medium transition-colors duration-100 sm:px-2.5 ${isSelected
+                        ? "bg-[#F4F0E8] font-semibold !text-[#16171A]"
                         : "text-[#EAE4D8]/80 hover:text-white"
                       }`}
                   >
@@ -975,7 +1070,7 @@ export function DaylightStage({
             </div>
           </div>
 
-          {/* Bottom Split: Left Narrative / Room Card · Right 3D Workbench (3D View only) */}
+          {/* Bottom Split: Left Narrative / Room Card · Right 3D Workbench (interactive during construction too) */}
           <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
             {/* Left Copy Block */}
             <div className="pointer-events-auto max-w-xl text-[#F4F0E8]">
@@ -1109,6 +1204,7 @@ export function DaylightStage({
                     <button
                       type="button"
                       onClick={() => {
+                        setIntroActive(false);
                         setActiveInsideView(null);
                         setFreeExplore((prev) => !prev);
                         setActiveHotspot(null);
@@ -1198,11 +1294,14 @@ export function DaylightStage({
                   className="solar-slider mt-2.5 w-full sm:mt-3"
                 />
 
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 sm:mt-3 sm:pt-3">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/10 pt-2.5 sm:mt-3 sm:pt-3">
                   <button
                     type="button"
                     aria-pressed={cutaway}
-                    onClick={() => setCutawayOverride(!cutaway)}
+                    onClick={() => {
+                      setIntroActive(false);
+                      setCutawayOverride(!cutaway);
+                    }}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors ${cutaway
                         ? "border-[#E09338] bg-[#E09338]/20 text-[#F4F0E8]"
                         : "border-white/20 text-[#EAE4D8] hover:border-white/40"
@@ -1214,7 +1313,42 @@ export function DaylightStage({
 
                   <button
                     type="button"
-                    onClick={() => setScanTriggerId((n) => n + 1)}
+                    aria-pressed={clayMode}
+                    onClick={() => {
+                      setIntroActive(false);
+                      setClayMode((prev) => !prev);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors ${clayMode
+                        ? "border-[#EAE4D8] bg-[#EAE4D8]/22 text-white"
+                        : "border-white/20 text-[#EAE4D8] hover:border-white/40"
+                      }`}
+                  >
+                    <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Clay Study</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={arSpecsMode}
+                    onClick={() => {
+                      setIntroActive(false);
+                      setArSpecsMode((prev) => !prev);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors ${arSpecsMode
+                        ? "border-[#E09338] bg-[#E09338]/20 text-[#F6BA6F]"
+                        : "border-white/20 text-[#EAE4D8] hover:border-white/40"
+                      }`}
+                  >
+                    <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>AR Specs</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIntroActive(false);
+                      setScanTriggerId((n) => n + 1);
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/35 bg-cyan-400/10 px-2.5 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300 hover:bg-cyan-400/20"
                   >
                     <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1233,11 +1367,64 @@ export function DaylightStage({
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{showAllPins ? "All Pins" : "Pins Auto"}</span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={handleReplayIntro}
+                    title="Replay 4-Act Floorplan-to-3D Intro"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1.5 text-xs font-medium text-[#EAE4D8] transition-colors hover:border-[#E09338] hover:text-white"
+                  >
+                    <Play className="h-3 w-3 text-[#E09338]" aria-hidden="true" />
+                    <span>Replay Intro</span>
+                  </button>
                 </div>
               </div>
             )}
           </div>
         </div>
+
+        {/* Slim Right-Edge Vertical Architectural Chapter Rail (Desktop 3D View) */}
+        {viewMode === "3d" && !introActive && (
+          <nav
+            aria-label="Architectural chapter rail"
+            className="pointer-events-auto absolute top-1/2 right-4 z-30 hidden -translate-y-1/2 flex-col items-end gap-2.5 md:flex"
+          >
+            {chapters.map((chapter, idx) => {
+              const isCurrent =
+                idx === activeChapterIndex &&
+                !activeHotspot &&
+                !activeInsideView &&
+                !masterplanMode &&
+                !freeExplore;
+              return (
+                <button
+                  key={`rail-${chapter.id}`}
+                  type="button"
+                  onClick={() => jumpToChapter(idx)}
+                  aria-label={`Jump to chapter ${idx + 1}: ${chapter.label}`}
+                  className="group flex items-center gap-2 py-0.5 text-right"
+                >
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-mono-tabular text-[10px] tracking-[0.12em] uppercase transition-opacity ${
+                      isCurrent
+                        ? "bg-[#121317]/75 text-[var(--sun-amber-bright)] opacity-100 backdrop-blur-sm"
+                        : "bg-[#121317]/60 text-[#EAE4D8]/85 opacity-0 group-hover:opacity-100"
+                    }`}
+                  >
+                    0{idx + 1} · {chapter.label}
+                  </span>
+                  <span
+                    className={`block h-[2px] rounded-full transition-all duration-300 ${
+                      isCurrent
+                        ? "w-7 bg-[var(--sun-amber-bright)]"
+                        : "w-3 bg-white/35 group-hover:w-5 group-hover:bg-white/75"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </div>
 
       {inspectOpen && (

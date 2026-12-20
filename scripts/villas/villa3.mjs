@@ -18,6 +18,11 @@ import {
   createTimberRafters,
   createWindowAssembly,
   createWovenRug,
+  createBookshelfConsole,
+  createFloorLantern,
+  createFramedArtwork,
+  createIndoorPlanter,
+  createTrailingBalconyVines,
 } from "./common.mjs";
 
 /**
@@ -121,6 +126,15 @@ export function buildVilla3Spec() {
   // Pier Twin Daybed Loungers reaching straight out into lagoon ([0, 0.4, 6.2])
   const pierLoungerL = createDaybedLounger({ cx: -0.82, cy: 0.24, cz: 6.45, rotY: 0 });
   const pierLoungerR = createDaybedLounger({ cx: 0.82, cy: 0.24, cz: 6.45, rotY: 0 });
+
+  // Curated gallery micro-props: artwork, floor lanterns, shelving, indoor greenery & mezzanine vines
+  const livingArt = createFramedArtwork({ cx: -0.3, cy: 1.95, cz: -4.35, w: 2.4, h: 1.65, rotY: 0 });
+  const suiteArt = createFramedArtwork({ cx: -3.65, cy: 4.85, cz: -4.35, w: 1.9, h: 1.4, rotY: 0 });
+  const livingBookshelf = createBookshelfConsole({ cx: 1.95, cy: 0.24, cz: -4.15, w: 2.0, d: 0.4, h: 0.78, rotY: 0 });
+  const livingLantern = createFloorLantern({ cx: -2.25, cy: 0.24, cz: -1.8, h: 0.84, w: 0.3 });
+  const suiteLantern = createFloorLantern({ cx: -5.4, cy: 3.58, cz: -3.6, h: 0.72, w: 0.26 });
+  const diningPlanter = createIndoorPlanter({ cx: -5.65, cy: 0.24, cz: 0.95, scale: 1.0 });
+  const mezzVines = createTrailingBalconyVines({ cx: -3.5, cy: 3.6, cz: -0.7, span: 2.8, axis: "x", count: 4 });
 
   // Open-Riser Blackened Steel & Oiled Teak Floating Stair ([4.3, 2.2, -1.1])
   const stairs = createCantileverStairRun({
@@ -243,6 +257,10 @@ export function buildVilla3Spec() {
           ...dining.wood,
           ...loungeChair.wood,
           ...bedSuite.wood,
+          ...livingBookshelf.wood,
+          ...livingLantern.wood,
+          ...suiteLantern.wood,
+          ...diningPlanter.wood,
         ],
       },
       {
@@ -254,6 +272,11 @@ export function buildVilla3Spec() {
           ...kitchen.stone,
           ...dining.stone,
           ...bedSuite.stone,
+          ...livingArt.stone,
+          ...suiteArt.stone,
+          ...livingBookshelf.stone,
+          ...diningPlanter.stone,
+          ...mezzVines.stone,
         ],
       },
       {
@@ -280,6 +303,7 @@ export function buildVilla3Spec() {
           ...bedSuite.upholstery,
           ...pierLoungerL.upholstery,
           ...pierLoungerR.upholstery,
+          ...livingBookshelf.upholstery,
         ],
       },
       {
@@ -306,6 +330,8 @@ export function buildVilla3Spec() {
           ...coffee.frames,
           ...kitchen.frames,
           ...dining.frames,
+          ...livingArt.frames,
+          ...suiteArt.frames,
         ],
       },
       {
@@ -327,6 +353,10 @@ export function buildVilla3Spec() {
           ...dining.emissive,
           ...bedSuite.emissive,
           ...poolKit.emissiveParts,
+          ...livingArt.emissive,
+          ...suiteArt.emissive,
+          ...livingLantern.emissive,
+          ...suiteLantern.emissive,
           createAutoBox(-1.1, 3.38, -0.75, 8.8, 0.03, 0.06, 0.8),
         ],
       },
@@ -342,7 +372,16 @@ export function buildVilla3Spec() {
         ],
       },
       { name: "PalmTrunks", material: "teak", parts: trunks },
-      { name: "CoastalLandscape", material: "foliage", aoOptions: { aoStrength: 0.3 }, parts: canopy },
+      {
+        name: "CoastalLandscape",
+        material: "foliage",
+        aoOptions: { aoStrength: 0.3 },
+        parts: [
+          ...canopy,
+          ...diningPlanter.foliage,
+          ...mezzVines.foliage,
+        ],
+      },
     ],
   };
 }
